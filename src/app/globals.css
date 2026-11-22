@@ -463,3 +463,9 @@ button.danger{color:var(--danger)}
 .x-downloads-thumb[data-blur] img,.x-downloads-thumb[data-blur] video{filter:blur(18px)}
 .x-downloads-badge{position:absolute;top:6px;left:6px;background:#c2185b;color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px}
 .x-downloads-meta{display:flex;flex-direction:column;gap:2px;padding:8px 10px;font-size:13px}
+
+/* 2026-11-22 AI 체험 즐겨찾기: star toggle in the list/detail and the 'only starred' filter. */
+.ai-trial-star{border:0;background:none;padding:0 2px;font-size:17px;line-height:1;color:#c9a227;cursor:pointer;vertical-align:-1px}
+.ai-trial-star[aria-pressed="false"]{color:#b8b8b8}
+.ai-trial-star:disabled{opacity:.5;cursor:default}
+.ai-trial-starred[aria-pressed="true"]{background:#fff6d6;border-color:#e3c35a;color:#7a5a00}
