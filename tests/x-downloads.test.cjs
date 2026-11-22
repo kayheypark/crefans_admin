@@ -12,6 +12,6 @@ test('lists posts with streamed files; NSFW is badged and blurred; disabled mess
  assert.match(html,/src="\/api\/v1\/admin\/x-downloads\/liked\/nsfw_a_2_1\.jpg"/);assert.match(html,/data-blur="true"/);assert.match(html,/NSFW 91/);
  assert.match(html,/<video src="\/api\/v1\/admin\/x-downloads\/liked\/a_1_1\.mp4"/);assert.match(html,/좋아요/);assert.match(html,/NSFW만 1/);
  assert.match(render({enabled:false,folders:[],items:[],total:0,page:1,pageSize:60,counts:{all:0,nsfw:0}}).html,/개발 서버 전용/);
- const con=fs.readFileSync('src/components/console/Console.tsx','utf8');assert.match(con,/\['landing-links','랜딩 링크'\],\['x-downloads','X 다운로드'\]/);assert.match(con,/section==='x-downloads'\?<XDownloads\/>/);
+ const con=fs.readFileSync('src/components/console/Console.tsx','utf8');assert.match(con,/\['landing-links','랜딩 링크'\],\['x-downloads','X 다운로드'\]/);assert.match(con,/'landing-links','x-downloads'/);assert.match(con,/section==='x-downloads'\?<XDownloads\/>/);
  assert.match(fs.readFileSync('src/app/console/[[...section]]/page.tsx','utf8'),/'x-downloads'/);
 });
