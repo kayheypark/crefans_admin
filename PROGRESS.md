@@ -1,3 +1,9 @@
+## 2026-11-24 회원 목록 'AI 이용권' 열 — 이용권 보내기·내역·회수 (feat/admin-grant-tickets) — dev까지
+
+- 사용자 지시(2026-11-24): 특정 회원(크리에이터 여부 무관)에게 AI 사진 이용권 전송. 서버 짝 crefans_server 같은 브랜치(admin/members/:id/ai-credits).
+- 새 `AiCredits.tsx`: 수량(0.5 단위 ≤100)·회원에게 보일 메시지(선택 100자)·내부 사유(필수 5~200, 회원 비노출) → 확인 단계(닉네임·수량 재확인) → 전송. requestId는 성공할 때까지 유지. 지급 내역(회원 메시지·내부 사유·처리자·회수 상태)과 회수. members.update 아니면 내역만. `Console.tsx` 회원 목록에 열 추가.
+- 검증(맥, 2026-11-24 00:3x KST, worktree npm ci): typecheck 0, `npm test` 59/59(새 ai-credits 3), `npm run build:verify` 0. 실제 콘솔 화면 클릭 확인 안 함.
+
 ## 2026-11-23 AI 체험 관리 IP 열·IP 목록·IP 검색 안내 (feat/ai-trial-ip) — dev까지
 
 - 사용자 지시: AI 체험 관리에서 IP 확인·IP 검색. 서버 짝 crefans_server feat/ai-trial-ip(목록 ip, 상세 ips, q=IP 정확 일치).
