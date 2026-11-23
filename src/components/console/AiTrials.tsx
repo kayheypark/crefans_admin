@@ -2,9 +2,9 @@
 import {createContext,useContext,useEffect,useRef,useState,useMemo} from 'react';
 import {ConsoleIcon} from './ConsoleIcon';
 import {useData,State} from './ConsoleData';
-import {ConfirmDialog,DialogActions} from './TypedConfirm';
+import {ConfirmDialog,DialogActions,useConfirm} from './TypedConfirm';
 import {EmptyState} from './EmptyState';
-import {api} from '@/lib/console-api';
+import {api,ApiError} from '@/lib/console-api';
 // 2026-11-20 user request: "AI 체험관리" — each signed-out AI photo trial: uploaded photos (the built-in sample marked as the sample),
 // every generation with the presets used and its result photo, and whether a post followed. Server: crefans_server
 // src/platform/admin-ai-trials.ts (members.view; prompts need logs.view; every detail and photo opened is audit-logged).
@@ -14,9 +14,10 @@ type TrialList={items:TrialRow[];total:number;page:number;pageSize:number};
 type Photo={id:string;at:string;deleted:boolean;ready:boolean};
 type Generation={at:string;outcome:'succeeded'|'failed';requestId:string|null;errorCode:string|null;resultId:string|null;detail:'available'|'expired';prompt?:string|null;
  options:{mode:string|null;kind:string|null;editKinds:string[]|null;targetGender:string|null;costumes:{id:string;name:string}[];backgroundId:string|null;presets:{kind:string;key:string}[];aspectRatio:string|null;generationMethod:string|null}|null};
-type TrialDetail={favorite?:boolean;id:string;startedAt:string;consents:{at:string;version:string|null}[];claimed:{at:string}|null;promptVisible:boolean;replays?:{sessionId:string;at:string;url:string}[];/** 2026-11-23: distinct IPs seen on the trial's own rows, newest first (max 20). */ips?:TrialIp[];entry?:{label:string;landingPath:string|null;at:string}|null;
+type OfficialComment={id:string;body:string;at:string;hidden:boolean;by:{id:string;name:string|null}};
+type TrialDetail={/** 2026-11-24: the official crefans account comments are written as; null = not set on the server. */officialAccount?:{name:string}|null;favorite?:boolean;id:string;startedAt:string;consents:{at:string;version:string|null}[];claimed:{at:string}|null;promptVisible:boolean;replays?:{sessionId:string;at:string;url:string}[];/** 2026-11-23: distinct IPs seen on the trial's own rows, newest first (max 20). */ips?:TrialIp[];entry?:{label:string;landingPath:string|null;at:string}|null;
  uploads:(Photo&{sample:boolean;results:string[]})[];results:(Photo&{sourceId:string|null;croppedFrom:string|null})[];generations:Generation[];
- posts:{id:string;title:string;body:string;status:string;public:boolean;deleted:boolean;hidden:boolean;publishedAt:string|null;createdAt:string;mediaIds:string[]}[]};
+ posts:{id:string;title:string;body:string;status:string;public:boolean;deleted:boolean;hidden:boolean;publishedAt:string|null;createdAt:string;mediaIds:string[];officialComments?:OfficialComment[]}[]};
 const date=(v:string|null)=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'없음';
 const short=(id:string)=>id.slice(6,14);
 const kinds:Record<string,string>={makeup:'메이크업',expression:'표정',pose:'포즈',camera:'구도',lens:'렌즈',body:'신체',background:'배경',outfit:'의상'};
@@ -24,11 +25,11 @@ const methods:Record<string,string>={fast:'빠른 생성',precise:'정밀 생성
 const photoUrl=(trial:string,media:string)=>`/api/v1/admin/ai-trials/${encodeURIComponent(trial)}/media/${encodeURIComponent(media)}`;
 
 // 2026-11-21 user request: AI photo reviews (stars, choice, words) in the same menu, next to the trial list.
-export function AiTrials(){
+export function AiTrials({canComment=false}:{canComment?:boolean}){
  const [view,setView]=useState<'trials'|'reviews'>('trials');
  return <>
   <div className="period-pills ai-trials-views" role="group" aria-label="AI 체험관리 보기"><button type="button" aria-pressed={view==='trials'} onClick={()=>setView('trials')}>체험 기록</button><button type="button" aria-pressed={view==='reviews'} onClick={()=>setView('reviews')}>리뷰</button></div>
-  {view==="trials"?<TrialsView/>:<AiReviews/>}
+  {view==="trials"?<TrialsView canComment={canComment}/>:<AiReviews/>}
  </>;
 }
 
@@ -63,7 +64,7 @@ function Star({id,on,onChange}:{id:string;on:boolean;onChange:()=>void}){
   onClick={async()=>{setBusy(true);try{await api(`/admin/ai-trials/${encodeURIComponent(id)}/favorite`,{favorite:!on});onChange();}catch{}finally{setBusy(false);}}}>{on?'★':'☆'}</button>;
 }
 
-function TrialsView(){
+function TrialsView({canComment}:{canComment:boolean}){
  const [page,setPage]=useState(1),[selected,setSelected]=useState<string|null>(null),[draft,setDraft]=useState(''),[search,setSearch]=useState(''),[starred,setStarred]=useState(false);
  // 2026-11-22 user request: find a trial by its id or a PostHog number (replay session or visitor/distinct_id) — server validates.
  // 2026-11-23 user request: also by an exact IP address (IPv4/IPv6).
@@ -80,7 +81,7 @@ function TrialsView(){
     <td>{r.posts>0?`${r.posts}건`:'미게시'}</td><td>{r.claimed?'연결됨':'없음'}</td>
     <td><div className="actions"><button type="button" onClick={()=>setSelected(r.id)}>히스토리</button></div></td></tr>)}</tbody></table></div>:<EmptyState>{starred?'즐겨찾기한 체험이 없습니다.':search?'검색한 번호·IP의 체험이 없습니다.':'아직 체험 기록이 없습니다.'}</EmptyState>}
    <div className="pager"><span>총 {d.total.toLocaleString()}건</span><button type="button" disabled={state.loading||page<=1} onClick={()=>setPage(v=>v-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(d.total/d.pageSize))}</span><button type="button" disabled={state.loading||page*d.pageSize>=d.total} onClick={()=>setPage(v=>v+1)}>다음</button></div></>}
-  {selected&&<ConfirmDialog title={`체험 ${short(selected)} 히스토리`} onCancel={()=>{setSelected(null);state.reload();}} className="ai-trial-dialog"><button type="button" className="log-detail-close" aria-label="체험 히스토리 닫기" onClick={()=>{setSelected(null);state.reload();}}><ConsoleIcon name="close"/></button><TrialContent id={selected}/><DialogActions><button type="button" onClick={()=>setSelected(null)}>닫기</button></DialogActions></ConfirmDialog>}
+  {selected&&<ConfirmDialog title={`체험 ${short(selected)} 히스토리`} onCancel={()=>{setSelected(null);state.reload();}} className="ai-trial-dialog"><button type="button" className="log-detail-close" aria-label="체험 히스토리 닫기" onClick={()=>{setSelected(null);state.reload();}}><ConsoleIcon name="close"/></button><TrialContent id={selected} canComment={canComment}/><DialogActions><button type="button" onClick={()=>setSelected(null)}>닫기</button></DialogActions></ConfirmDialog>}
  </section>;
 }
 
@@ -153,7 +154,7 @@ export function TrialIps({ips}:{ips?:TrialIp[]}){
  if(!ips?.length)return <>기록 없음</>;
  return <ul className="ai-trial-ips">{ips.map(x=><li key={x.ip}><code>{x.ip}</code> <span className="muted">{date(x.firstAt)}{x.lastAt!==x.firstAt&&` ~ ${date(x.lastAt)}`} · {x.count}건</span></li>)}</ul>;
 }
-function TrialContent({id}:{id:string}){
+function TrialContent({id,canComment}:{id:string;canComment:boolean}){
  const [viewer,setViewer]=useState<number|null>(null);
  const state=useData<TrialDetail>(`/admin/ai-trials/${encodeURIComponent(id)}`),d=state.data;
  const photos=useMemo(()=>d?trialPhotos(d):[],[d]);
@@ -184,6 +185,26 @@ function TrialContent({id}:{id:string}){
    <div className="ai-trial-when"><strong>{p.title||'(제목 없음)'}</strong> {date(p.publishedAt||p.createdAt)} · {p.deleted?'삭제':p.hidden?'운영 숨김':p.public?'공개':'비공개'}</div>
    <p>{p.body}</p>
    <div className="ai-trial-photos">{p.mediaIds.map(m=><Thumb key={m} trial={d.id} media={m} label="게시 사진"/>)}</div>
+   <OfficialComments trial={d.id} post={p.id} account={d.officialAccount??null} comments={p.officialComments||[]} canComment={canComment&&!p.deleted} onChange={state.reload}/>
   </article>):<EmptyState>게시하지 않았습니다.</EmptyState>}
  </div>{viewer!==null&&<PhotoViewer photos={photos} index={viewer} onIndex={setViewer} onClose={()=>setViewer(null)}/>}</ViewerContext.Provider>;
+}
+
+// 2026-11-24 user request: operators comment on a trial's post as the official crefans account (server content.update; the
+// post stays closed to member and visitor comments). Lists the official comments with the operator who wrote each, and deletes.
+export function OfficialComments({trial,post,account,comments,canComment,onChange}:{trial:string;post:string;account:{name:string}|null;comments:OfficialComment[];canComment:boolean;onChange:()=>void}){
+ const confirmAction=useConfirm(),[body,setBody]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const path=`/admin/ai-trials/${encodeURIComponent(trial)}/posts/${encodeURIComponent(post)}/official-comments`;
+ const run=async(action:()=>Promise<unknown>)=>{setBusy(true);setError('');try{await action();onChange();return true;}catch(e){setError(e instanceof ApiError?e.message:'요청을 처리하지 못했습니다.');return false;}finally{setBusy(false);}};
+ return <div className="ai-trial-official">
+  <strong>공식 계정 댓글 {comments.length}개</strong>
+  {comments.length>0&&<ul>{comments.map(c=><li key={c.id}><p>{c.body}</p><span className="muted">{date(c.at)} · 작성 운영자 {c.by.name||c.by.id}{c.hidden&&' · 운영 숨김'}</span>
+   {canComment&&<button type="button" className="danger" disabled={busy} onClick={async()=>{if(await confirmAction({title:'공식 댓글 삭제',message:'이 공식 계정 댓글을 삭제할까요? 게시물에서 바로 사라집니다.',actionLabel:'삭제',danger:true}))await run(()=>api(`${path}/${encodeURIComponent(c.id)}`,undefined,'DELETE'));}}>삭제</button>}</li>)}</ul>}
+  {!account?<p className="muted">공식 계정이 설정되지 않아 댓글을 쓸 수 없습니다(서버 CREFANS_OFFICIAL_ACCOUNT_ID).</p>
+   :canComment?<form onSubmit={async e=>{e.preventDefault();const text=body.trim();if(!text||busy)return;if(await run(()=>api(path,{body:text})))setBody('');}}>
+    <label><span>{account.name} 계정으로 댓글</span><textarea value={body} maxLength={2000} rows={2} placeholder="체험한 분에게 보이는 공식 댓글" onChange={e=>setBody(e.target.value)}/></label>
+    <button type="submit" className="primary" disabled={busy||!body.trim()}>{busy?'등록 중…':'공식 계정으로 등록'}</button>
+   </form>:null}
+  {error&&<p role="alert" className="error">{error}</p>}
+ </div>;
 }

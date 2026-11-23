@@ -399,6 +399,8 @@ button.danger{color:var(--danger)}
 .ai-trial-options{display:flex;flex-wrap:wrap;gap:6px;margin:0}.ai-trial-options div{display:flex;gap:4px;background:var(--surface-3);border-radius:999px;padding:3px 10px;font-size:12px}.ai-trial-options dt{color:var(--text-2)}.ai-trial-options dd{margin:0;font-weight:600}
 .ai-trial-prompt{margin:0;font-size:12px;color:var(--text-2);white-space:pre-wrap;background:var(--surface-2);border-radius:var(--r-sm);padding:8px}
 .ai-trial-post{border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;display:grid;gap:8px}.ai-trial-post p{margin:0;white-space:pre-wrap;font-size:13px}
+/* 2026-11-24: official-account comments on a trial post */
+.ai-trial-official{border-top:1px dashed var(--border);padding-top:8px;display:grid;gap:6px;font-size:13px}.ai-trial-official ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ai-trial-official li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.ai-trial-official li p{flex:1 1 100%}.ai-trial-official form{display:grid;gap:6px}.ai-trial-official label{display:grid;gap:4px}.ai-trial-official textarea{width:100%;resize:vertical}.ai-trial-official form button{justify-self:end}
 @media(max-width:600px){.ai-trial-photo,.ai-trial-photo img,.ai-trial-gone{width:calc((100vw - 84px)/2)}.ai-trial-photo img,.ai-trial-gone{height:auto;aspect-ratio:3/4}}
 
 /* 2026-11-21 랜딩 방문 알림 하루 상한 (FunnelStats LandingAlertCap): presets + free input under the funnel table. */

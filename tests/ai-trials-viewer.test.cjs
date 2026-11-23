@@ -37,3 +37,17 @@ test('trial list has an IP column and the search hint names IP; history lists di
  assert.match(ips,/<code>198\.51\.100\.7<\/code>.*3건.*<code>203\.0\.113\.9<\/code>.*1건/);assert.doesNotMatch(ips,/2026\. 11\. 22\. [^<]* ~ /,'one sighting shows a single time');
  assert.equal(renderToStaticMarkup(React.createElement(m.TrialIps,{ips:[]})),'기록 없음');
 });
+// 2026-11-24 user request: operators comment on a trial post as the official crefans account and delete those comments.
+test('official comments: list with operator, form and delete only with content.update and a configured account',()=>{
+ const c=load('src/components/console/AiTrials.tsx',{'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useData(){return{}},State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub,useConfirm:()=>async()=>true},'./EmptyState':{EmptyState:stub},'@/lib/console-api':{api:async()=>({}),ApiError:class extends Error{}}});
+ const comments=[{id:'c1',body:'환영해요 <b>',at:'2026-11-24T00:00:00Z',hidden:false,by:{id:'a1',name:'운영자 김'}},{id:'c2',body:'둘째',at:'2026-11-24T01:00:00Z',hidden:true,by:{id:'a2',name:null}}];
+ const props={trial:'guest:'+'a'.repeat(40),post:'p1',comments,onChange(){}};
+ const full=renderToStaticMarkup(React.createElement(c.OfficialComments,{...props,account:{name:'크레팬스'},canComment:true}));
+ assert.match(full,/공식 계정 댓글 2개/);assert.match(full,/환영해요 &lt;b&gt;/,'body is text, not HTML');assert.match(full,/작성 운영자 운영자 김/);assert.match(full,/작성 운영자 a2 · 운영 숨김/);
+ assert.equal((full.match(/>삭제</g)||[]).length,2);assert.match(full,/크레팬스 계정으로 댓글/);assert.match(full,/maxLength="2000"/);assert.match(full,/공식 계정으로 등록/);
+ const viewOnly=renderToStaticMarkup(React.createElement(c.OfficialComments,{...props,account:{name:'크레팬스'},canComment:false}));
+ assert.doesNotMatch(viewOnly,/>삭제<|<form|<textarea/);assert.match(viewOnly,/환영해요/);
+ const unset=renderToStaticMarkup(React.createElement(c.OfficialComments,{...props,comments:[],account:null,canComment:true}));
+ assert.match(unset,/공식 계정이 설정되지 않아/);assert.doesNotMatch(unset,/<textarea/);
+ assert.match(fs.readFileSync('src/components/console/Console.tsx','utf8'),/<AiTrials canComment=\{can\(admin,'content','update'\)\}\/>/);
+});

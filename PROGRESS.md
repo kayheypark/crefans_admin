@@ -1,3 +1,8 @@
+## 2026-11-24 AI 체험 히스토리에서 공식 계정 댓글 쓰기·삭제 (feat/official-trial-comment) — dev까지
+
+- 사용자 지시: AI 체험 게시글에 운영자가 '크레팬스 공식 계정'으로 댓글. 서버 짝 crefans_server feat/official-trial-comment.
+- `AiTrials.tsx` `OfficialComments`: 게시글마다 공식 댓글 목록(작성 운영자·운영 숨김 표시)과 '공식 계정으로 등록' 입력(최대 2000자), 삭제는 확인 대화상자. 쓰기·삭제는 content.update(`Console.tsx`에서 canComment), 공식 계정 미설정이면 안내만.
+- 검증(맥, 2026-11-24): npm test 57/57(새 테스트 1), typecheck 0, build 0. 대조: 권한 조건 빼면 새 테스트 실패. 실제 브라우저 클릭은 안 함.
 ## 2026-11-24 회원 목록 'AI 이용권' 열 — 이용권 보내기·내역·회수 (feat/admin-grant-tickets) — dev까지
 
 - 사용자 지시(2026-11-24): 특정 회원(크리에이터 여부 무관)에게 AI 사진 이용권 전송. 서버 짝 crefans_server 같은 브랜치(admin/members/:id/ai-credits).
