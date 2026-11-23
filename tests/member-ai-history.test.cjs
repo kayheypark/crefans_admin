@@ -1,0 +1,32 @@
+// 2026-11-24 user request: from the member list, open one member's AI photo record like the AI trial history — uploaded photos,
+// AI results and every generation (success/failure) in time order. Server: /admin/members/{id}/ai-history (members.view).
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),React=require('react');
+const {renderToStaticMarkup}=require('react-dom/server');
+function load(path,dependencies={}){
+ const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+ const loaded={exports:{}};new Function('require','module','exports',code)(name=>dependencies[name]||require(name),loaded,loaded.exports);return loaded.exports;
+}
+const stub=({children})=>children??null;
+const detail={member:{id:'m-1',nickname:'회원',enabled:true},promptVisible:true,limit:200,truncated:{uploads:false,results:false,generations:true},
+ uploads:[{id:'u1',at:'2026-11-24T00:00:00Z',deleted:false,ready:true,results:['r1']},{id:'u2',at:'2026-11-24T00:01:00Z',deleted:true,ready:true,results:[]}],
+ results:[{id:'r1',at:'2026-11-24T00:02:00Z',deleted:false,ready:true,sourceId:'u1',croppedFrom:null},{id:'r2',at:'2026-11-24T00:03:00Z',deleted:false,ready:true,sourceId:'r1',croppedFrom:'r1'}],
+ generations:[{at:'2026-11-24T00:01:30Z',outcome:'failed',requestId:'q0',errorCode:'moderation_blocked',resultId:null,detail:'expired',options:null},{at:'2026-11-24T00:02:00Z',outcome:'succeeded',requestId:'q1',errorCode:null,resultId:'r1',detail:'available',options:null,prompt:'창가 포즈'}]};
+const trials={Options:()=>React.createElement('i',null,'옵션'),PhotoViewer:()=>null};
+const m=load('src/components/console/MemberAiHistory.tsx',{'./ConsoleData':{useData:()=>({data:detail}),State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials});
+test('photos come from the member route in history order, once each, deleted ones skipped',()=>{
+ assert.deepEqual(m.memberPhotos(detail).map(p=>[p.media,p.url]),[['u1','/api/v1/admin/members/m-1/ai-history/media/u1'],['r1','/api/v1/admin/members/m-1/ai-history/media/r1'],['r2','/api/v1/admin/members/m-1/ai-history/media/r2']]);
+});
+test('dialog lists uploads, generations (success/failure, prompt when visible) and other results; the member list opens it',()=>{
+ const React_=require('react');const realState=React_.useState;
+ // render the dialog body directly: the button toggles it open
+ React_.useState=init=>[init===false?true:init,()=>{}];
+ try{
+  const html=renderToStaticMarkup(React.createElement(m.MemberAiHistoryButton,{memberId:'m-1',name:'회원'}));
+  assert.match(html,/올린 사진 2장/);assert.match(html,/삭제됨/);assert.match(html,/생성 히스토리 2회 \(성공 1\)/);assert.match(html,/1\. 실패/);assert.match(html,/moderation_blocked/);assert.match(html,/2\. 성공/);
+  assert.match(html,/창가 포즈/);assert.match(html,/최근 200개까지만/);assert.match(html,/그 밖의 결과 사진 1장/);assert.match(html,/src="\/api\/v1\/admin\/members\/m-1\/ai-history\/media\/r2"/);
+  assert.doesNotMatch(html,/media\/u2"/,'a deleted photo is not requested');
+ }finally{React_.useState=realState;}
+ const consoleSrc=fs.readFileSync('src/components/console/Console.tsx','utf8');
+ assert.match(consoleSrc,/\{key:'aiHistory',label:'AI 사진 기록',render:r=><MemberAiHistoryButton memberId=\{r\.id\} name=\{r\.creator\?\.display_name\|\|r\.nickname\}\/>\}/);
+ assert.match(fs.readFileSync('src/components/console/MemberAiHistory.tsx','utf8'),/useData<MemberAiHistory>\(`\/admin\/members\/\$\{encodeURIComponent\(memberId\)\}\/ai-history`\)/);
+});

@@ -1,3 +1,8 @@
+## 2026-11-24 회원 목록 'AI 사진 기록' 열 (feat/member-replay-ai-history) — dev까지
+
+- 사용자 지시: AI 체험 관리처럼 특정 회원(크리에이터 여부 무관)의 올린 사진·AI 결과·생성 성공/실패를 시간순으로. 서버 짝 crefans_server `admin/members/:id/ai-history`(members.view, 요청 문장은 logs.view).
+- `MemberAiHistory.tsx`: 회원 목록 열 버튼 → 대화상자(올린 사진, 생성 히스토리+옵션+결과, 그 밖의 결과), 사진은 운영자 세션 경로로만, 전체화면 넘겨보기는 AiTrials `PhotoViewer` 재사용(`Options`·`Generation` export).
+- 검증(맥, 2026-11-24, worktree npm ci): npm test 62/62(새 2), typecheck 0, build 0. 실제 브라우저 클릭·운영 데이터 열람은 안 함.
 ## 2026-11-24 AI 체험 히스토리에서 공식 계정 댓글 쓰기·삭제 (feat/official-trial-comment) — dev까지
 
 - 사용자 지시: AI 체험 게시글에 운영자가 '크레팬스 공식 계정'으로 댓글. 서버 짝 crefans_server feat/official-trial-comment.

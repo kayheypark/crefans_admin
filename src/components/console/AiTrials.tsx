@@ -12,7 +12,7 @@ type TrialRow={/** 2026-11-22: starred by the signed-in operator. */favorite?:bo
 type TrialIp={ip:string;firstAt:string;lastAt:string;count:number};
 type TrialList={items:TrialRow[];total:number;page:number;pageSize:number};
 type Photo={id:string;at:string;deleted:boolean;ready:boolean};
-type Generation={at:string;outcome:'succeeded'|'failed';requestId:string|null;errorCode:string|null;resultId:string|null;detail:'available'|'expired';prompt?:string|null;
+export type Generation={at:string;outcome:'succeeded'|'failed';requestId:string|null;errorCode:string|null;resultId:string|null;detail:'available'|'expired';prompt?:string|null;
  options:{mode:string|null;kind:string|null;editKinds:string[]|null;targetGender:string|null;costumes:{id:string;name:string}[];backgroundId:string|null;presets:{kind:string;key:string}[];aspectRatio:string|null;generationMethod:string|null}|null};
 type OfficialComment={id:string;body:string;at:string;hidden:boolean;by:{id:string;name:string|null}};
 type TrialDetail={/** 2026-11-24: the official crefans account comments are written as; null = not set on the server. */officialAccount?:{name:string}|null;favorite?:boolean;id:string;startedAt:string;consents:{at:string;version:string|null}[];claimed:{at:string}|null;promptVisible:boolean;replays?:{sessionId:string;at:string;url:string}[];/** 2026-11-23: distinct IPs seen on the trial's own rows, newest first (max 20). */ips?:TrialIp[];entry?:{label:string;landingPath:string|null;at:string}|null;
@@ -127,7 +127,7 @@ export function PhotoViewer({photos,index,onIndex,onClose}:{photos:Viewer[];inde
  </div>;
 }
 
-function Options({g}:{g:Generation}){
+export function Options({g}:{g:Generation}){
  const o=g.options;if(!o)return <span className="muted">요청 기록 보관 기간(30일)이 지나 옵션을 볼 수 없습니다.</span>;
  const items:[string,string][]=[];
  if(o.costumes.length)items.push(['의상',o.costumes.map(c=>c.name).join(', ')]);
