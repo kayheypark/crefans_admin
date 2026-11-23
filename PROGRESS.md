@@ -8,6 +8,9 @@
 - 병합 순서(--no-ff): feat/funnel-stats → feat/phone-reveal-audit. 충돌은 PROGRESS.md 상단 기록뿐(모두 유지).
 - 검증(2026-11-18 11:5x KST): npm test 33/33 통과(종료 0). tsc 종료 2 — 오류 14건 모두 기존 Categories.tsx(@dnd-kit 미설치), 새 오류 0. 서버 짝은 crefans_server dev 311af28. 실제 콘솔 화면·운영 검증 없음.
 
+## 2026-11-18 13:2x KST prod 승격 — feat/funnel-stats·feat/phone-reveal-audit
+- 사용자 승인(2026-11-18). origin/prod da94149에서 --no-ff 병합(PROGRESS 충돌만). git diff origin/dev HEAD: 코드 차이 0. 검증: npm test 33/33.
+
 ## 2026-11-18 11:3x KST AI 사진 체험 유입 표 (feat/funnel-stats, 미배포)
 - 대시보드(overview.view) 운영 현황 아래 'AI 사진 체험 유입 (최근 14일)' 읽기 전용 표: 단계 × 14일(KST), 14일 합계, 랜딩 대비(합계끼리 비율, 랜딩 0이면 –). 서버 GET /admin/funnel-stats(feat/funnel-stats).
 - 검증: tests/funnel-stats.test.cjs 3/3(대조: 0 나눗셈 보호 제거·대시보드 연결 제거 시 각 실패), npm test 30/30. tsc 오류 14건은 모두 기존 Categories.tsx(@dnd-kit 로컬 미설치).
@@ -1061,3 +1064,11 @@
 - 개발 서버 확인(Chromium iPhone13 에뮬레이션, WebKit은 맥 로컬망 차단으로 대체): 배경 탭 내 사진 업로드·선택, 가로 넘침 없음(scrollWidth 390). 콘솔 목록·히스토리 '당근 · utm_source=daangn · … · 첫 페이지 /service/landing-ai-image-generation'. 실제 AI 생성(배경 합성 결과)은 비용 때문에 미실행.
 - 같은 수정: 생성 방식 안내 두 문장 사이 띄어쓰기 누락(운영에도 있음) 수정 — 운영 배포 필요.
 - 개발 배포 중 Node SIGSEGV(빌드·단순 연산 반복 실패)가 재부팅 직후 20여 분 지속 후 사라짐. 하드웨어 변경 없음(사용자 확인), 커널·패키지·도커 변화 없음. 원인 미확정.
+
+### 2026-11-20 16:1x AI 사진 체험 관리·리플레이 연동 운영 배포
+- 사용자 지시 "운영배포해": api ai-trials-20261120(07:01Z), front replay-link-20261120(07:09Z), admin ai-trials-20261120(07:11Z). 점검: health·try·landing 200, 무쿠키 guest/replay-session 401, admin /login 200, 무인증 admin/ai-trials 401. 복구본 /Users/ethan/crefans-recovery/20261120/{ai-trials-20261120-api,replay-link-20261120-front,ai-trials-20261120-admin} 검증 OK.
+- 운영 실동작: 새 Playwright 브라우저(iPhone13)로 체험 동의 → guest/replay-session 201 recorded:true(운영 체험 1건 생김). 콘솔 화면·PostHog 링크 이동은 사용자 로그인 필요라 미확인.
+- 과거분: 사진·게시·생성 횟수는 보관 기간 내 표시, 의상·배경·요청 문장은 30일, 프리셋 이름과 리플레이 링크는 이번 배포 이후분만.
+
+### 2026-11-20 17:3x 체험 히스토리 창 모바일 수정 운영 배포 (admin trial-dialog-20261120)
+- 사용자 지시 "운영에 배포해". prod 7d3e107. 점검 admin /login 200, /console/ai-trials 200, 무인증 admin/ai-trials 401, 복구본 /Users/ethan/crefans-recovery/20261120/trial-dialog-20261120-admin 검증 OK. 운영 콘솔 화면 확인은 사용자 계정 필요라 미확인.
