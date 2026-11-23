@@ -154,7 +154,7 @@ export function TrialIps({ips}:{ips?:TrialIp[]}){
  if(!ips?.length)return <>기록 없음</>;
  return <ul className="ai-trial-ips">{ips.map(x=><li key={x.ip}><code>{x.ip}</code> <span className="muted">{date(x.firstAt)}{x.lastAt!==x.firstAt&&` ~ ${date(x.lastAt)}`} · {x.count}건</span></li>)}</ul>;
 }
-function TrialContent({id,canComment}:{id:string;canComment:boolean}){
+export function TrialContent({id,canComment}:{id:string;canComment:boolean}){
  const [viewer,setViewer]=useState<number|null>(null);
  const state=useData<TrialDetail>(`/admin/ai-trials/${encodeURIComponent(id)}`),d=state.data;
  const photos=useMemo(()=>d?trialPhotos(d):[],[d]);

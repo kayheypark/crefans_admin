@@ -1,3 +1,9 @@
+## 2026-11-24 'AI 가이드 질문 기록' 메뉴 (feat/advisor-log) — dev까지
+
+- 사용자 지시: AI 가이드 질문·답변을 콘솔에서. 서버 짝 crefans_server `admin/guide-advisor-logs`(members.view+logs.view, 열람 감사).
+- `/console/ai-advisor`, `GuideAdvisorLogs.tsx`: 목록(시각·출처·질문자·질문·결과), 검색(질문 텍스트·회원 ID·guest:…·PostHog 번호·브라우저 ID)·출처/결과 필터, 목록 아래 상세(질문·답변 전문, 교체 전 모델 답변, 근거, 회원→'AI 사진 기록' 대화상자(리플레이 포함), 비회원 체험→체험 히스토리(AiTrials `TrialContent` export), PostHog 세션 링크, 같은 브라우저/회원/체험 질문 모두 보기). 메뉴는 members+logs 조회 권한일 때만.
+- 검증(맥, 2026-11-24): npm test 65/65(새 3, 권한 조건 제거 대조 실패), typecheck 0, lint 0(기존 경고만). API를 가로챈 next dev 화면 캡처(데스크톱 1440·모바일 390, 가로 넘침 없음, 페이지 오류 0). 실제 서버·운영 데이터 열람은 안 함.
+
 ## 2026-11-24 회원 목록 'AI 사진 기록' 열 (feat/member-replay-ai-history) — dev까지
 
 - 사용자 지시: AI 체험 관리처럼 특정 회원(크리에이터 여부 무관)의 올린 사진·AI 결과·생성 성공/실패를 시간순으로. 서버 짝 crefans_server `admin/members/:id/ai-history`(members.view, 요청 문장은 logs.view).

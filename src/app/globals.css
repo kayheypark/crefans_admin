@@ -472,3 +472,9 @@ button.danger{color:var(--danger)}
 .ai-trial-star[aria-pressed="false"]{color:#b8b8b8}
 .ai-trial-star:disabled{opacity:.5;cursor:default}
 .ai-trial-starred[aria-pressed="true"]{background:#fff6d6;border-color:#e3c35a;color:#7a5a00}
+/* 2026-11-24 AI 가이드 질문 기록: question text in the list wraps, the inline detail keeps line breaks. */
+.advisor-log-question{max-width:420px;white-space:normal;word-break:break-word}
+.advisor-log-result[data-result=refused],.advisor-log-result[data-result=blocked]{color:var(--danger)}
+.advisor-log-detail{margin-top:20px;padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.advisor-log-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.advisor-log-head h2{margin:0}
+.advisor-log-text{white-space:pre-wrap;word-break:break-word;margin:0 0 12px;padding:10px 12px;border-radius:var(--r);background:var(--surface-2)}
