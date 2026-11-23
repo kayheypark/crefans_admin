@@ -1,3 +1,11 @@
+## 2026-11-24 탈퇴 계정·재가입 계정 구분 + '카메라 뒷면' 라벨 제거 (feat/rejoin-withdrawn) — dev까지, 운영 배포 안 함
+
+- 서버 짝: 탈퇴 시 이메일·CI·휴대폰 해시를 풀고 원래 값은 released_*, 재가입 계정은 rejoined_from(같은 사람의 최초 탈퇴 계정). admin/members 검색은 원래 이메일·번호도 찾음.
+- 회원 목록: 탈퇴 행은 이메일 칸에 원래 이메일, 계정 상태 '탈퇴 날짜'. 재가입 계정은 '활성 · 재가입'. 회원 삭제 확인 문구는 원래 이메일.
+- 보관함 라벨에서 rear_camera(카메라 뒷면) 제거(서버가 back_view로 돌려줌).
+- 문구 충돌(수정 안 함): `Moderation.tsx`:76 '탈퇴 · 파기 대기'(자동 파기 중단 후 안 맞음), :79 '30일 유예 없이 바로 파기'.
+- 검증(맥 2026-11-24, worktree npm ci): typecheck 0, npm test 68/68(새 member-rejoin-display 2건, 변경 전 코드로 2건 실패=대조). 실제 화면 확인 안 함.
+
 ## 2026-11-24 회원 AI 사진 보관함 열람 (feat/ai-photo-library-ext) — dev까지, 운영 배포 안 함
 
 - 서버 짝: GET /api/v1/admin/members/{id}/ai-library(members.view, 열람 감사 admin.member_ai_library_viewed). 사진은 AI 사진 기록과 같은 .../ai-history/media/{mediaId}.

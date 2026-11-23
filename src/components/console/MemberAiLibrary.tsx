@@ -10,7 +10,7 @@ import {PhotoViewer} from './AiTrials';
 export type MemberAiLibraryItem={id:string;category:string|null;title:string|null;status:'active'|'deleted';uploadedAt:string;savedAt:string|null;deletedAt:string|null;fileDeleted:boolean;aiGenerated:boolean;ready:boolean};
 export type MemberAiLibrary={member:{id:string;nickname:string|null;enabled:boolean};limit:number;truncated:boolean;counts:{total:number;active:number;deleted:number};items:MemberAiLibraryItem[]};
 // Same labels as the service (front lib/crefans/photo-library.ts); 구도·촬영 컨셉·메이크업·표정 are the categories before 2026-11-24.
-export const LIBRARY_CATEGORY_LABELS:Record<string,string>={face:'내 얼굴',pose:'포즈',background:'배경',outfit:'옷',rear_camera:'카메라 뒷면',mirror:'거울샷',selfie:'셀카',back_view:'뒷모습',camera:'구도',lens:'촬영 컨셉',makeup:'메이크업',expression:'표정'};
+export const LIBRARY_CATEGORY_LABELS:Record<string,string>={face:'내 얼굴',pose:'포즈',background:'배경',outfit:'옷',mirror:'거울샷',selfie:'셀카',back_view:'뒷모습',camera:'구도',lens:'촬영 컨셉',makeup:'메이크업',expression:'표정'};
 // Same photo route as MemberAiHistory.memberPhotoUrl (kept here to avoid a circular import).
 const memberPhotoUrl=(member:string,media:string)=>`/api/v1/admin/members/${encodeURIComponent(member)}/ai-history/media/${encodeURIComponent(media)}`;
 const date=(v:string|null)=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'기록 없음';
