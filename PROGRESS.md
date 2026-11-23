@@ -1,3 +1,9 @@
+## 2026-11-24 회원 AI 사진 보관함 열람 (feat/ai-photo-library-ext) — dev까지, 운영 배포 안 함
+
+- 서버 짝: GET /api/v1/admin/members/{id}/ai-library(members.view, 열람 감사 admin.member_ai_library_viewed). 사진은 AI 사진 기록과 같은 .../ai-history/media/{mediaId}.
+- `MemberAiLibrary.tsx`: 회원 목록 'AI 사진 기록' 대화상자 아래 'AI 사진 보관함' → '보관함 사진 보기'(누를 때만 조회·감사). 전체/유지 중/삭제됨 필터, 분류·이름·AI 결과 여부·업로드·보관·삭제 시각, 원본이 정리된 파일은 요청하지 않음. 회원 상세 화면은 콘솔에 없어 이 경로만.
+- 검증(맥, 2026-11-24 KST, worktree npm ci): typecheck 0, npm test 63/63(새 1), next lint 대상 파일 0. 실제 콘솔 화면 캡처는 안 함.
+
 ## 2026-11-24 회원 목록 'AI 사진 기록' 열 (feat/member-replay-ai-history) — dev까지
 
 - 사용자 지시: AI 체험 관리처럼 특정 회원(크리에이터 여부 무관)의 올린 사진·AI 결과·생성 성공/실패를 시간순으로. 서버 짝 crefans_server `admin/members/:id/ai-history`(members.view, 요청 문장은 logs.view).
