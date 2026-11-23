@@ -31,7 +31,7 @@ export function AiTrials(){
  </>;
 }
 
-type ReviewRow={id:string;guest:boolean;userId:string;nickname:string|null;rating:number;sentiment:'good'|'bad'|'unsure';comment:string;rewardHearts:number;rewardTickets:number;createdAt:string};
+type ReviewRow={id:string;guest:boolean;userId:string;nickname:string|null;rating:number;sentiment:'good'|'bad'|'unsure';comment:string;rewardHearts:number;rewardTickets:number;/** 2026-11-23: true = sent with the preselected 5 stars + 좋아요 untouched; null = older rows. */defaultsKept?:boolean|null;createdAt:string};
 type ReviewList={items:ReviewRow[];total:number;page:number;pageSize:number;summary:{count:number;averageRating:number;bySentiment:Record<'good'|'bad'|'unsure',number>}};
 const sentimentLabel={good:'좋아요',bad:'별로예요',unsure:'잘 모르겠어요'} as const;
 export const stars=(n:number)=>'★'.repeat(n)+'☆'.repeat(5-n);
@@ -47,9 +47,9 @@ function AiReviews(){
    <label>별점<select value={rating} onChange={filter(setRating)}><option value="">전체</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n}점</option>)}</select></label></div>
   <State {...state}/>{d&&<>
    <p className="ai-reviews-summary"><strong>평균 {d.summary.count?d.summary.averageRating.toFixed(1):'-'}</strong><span className="ai-reviews-stars" aria-hidden="true">{stars(Math.round(d.summary.averageRating))}</span><span className="muted">리뷰 {d.summary.count.toLocaleString()}개 · 좋아요 {d.summary.bySentiment.good} · 별로예요 {d.summary.bySentiment.bad} · 잘 모르겠어요 {d.summary.bySentiment.unsure}</span></p>
-   {d.items.length?<div className="table-wrap"><table><thead><tr><th>작성</th><th>작성자</th><th>별점</th><th>평가</th><th>하고 싶은 말</th><th>보상</th></tr></thead>
+   {d.items.length?<div className="table-wrap"><table><thead><tr><th>작성</th><th>작성자</th><th>별점</th><th>평가</th><th>한마디</th><th>보상</th></tr></thead>
     <tbody>{d.items.map(r=><tr key={r.id}><td>{date(r.createdAt)}</td><td>{r.guest?<span title={r.userId}>비회원 {short(r.userId)}</span>:<span title={r.userId}>{r.nickname||'회원'}</span>}</td>
-     <td><span className="ai-reviews-stars" aria-label={`별 ${r.rating}개`}>{stars(r.rating)}</span></td><td><span className="ai-reviews-chip" data-kind={r.sentiment}>{sentimentLabel[r.sentiment]}</span></td>
+     <td><span className="ai-reviews-stars" aria-label={`별 ${r.rating}개`}>{stars(r.rating)}</span></td><td><span className="ai-reviews-chip" data-kind={r.sentiment}>{sentimentLabel[r.sentiment]}</span>{r.defaultsKept&&<span className="muted" title="기본 선택(별 5개·좋아요)을 바꾸지 않고 보냄"> 기본값 그대로</span>}</td>
      <td className="ai-reviews-comment">{r.comment||<span className="muted">없음</span>}</td><td>{r.guest?(r.rewardTickets?`이용권 ${r.rewardTickets}장`:'한도 초과'):(r.rewardHearts?`하트 ${r.rewardHearts}개`:'한도 초과')}</td></tr>)}</tbody></table></div>:<EmptyState>아직 리뷰가 없습니다.</EmptyState>}
    <div className="pager"><span>총 {d.total.toLocaleString()}건</span><button type="button" disabled={state.loading||page<=1} onClick={()=>setPage(v=>v-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(d.total/d.pageSize))}</span><button type="button" disabled={state.loading||page*d.pageSize>=d.total} onClick={()=>setPage(v=>v+1)}>다음</button></div></>}
  </section>;

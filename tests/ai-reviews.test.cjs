@@ -7,7 +7,7 @@ function load(path,dependencies={}){
 }
 const stub=()=>null;let urls=[];
 const data={items:[{id:'1',guest:true,userId:'guest:'+'a'.repeat(40),nickname:null,rating:2,sentiment:'bad',comment:'얼굴이 달라요',rewardHearts:0,rewardTickets:0.5,createdAt:'2026-11-21T08:00:00Z'},
- {id:'2',guest:false,userId:'m1',nickname:'민지',rating:5,sentiment:'good',comment:'',rewardHearts:20,rewardTickets:0,createdAt:'2026-11-21T07:00:00Z'}],total:2,page:1,pageSize:30,summary:{count:2,averageRating:3.5,bySentiment:{good:1,bad:1,unsure:0}}};
+ {id:'2',guest:false,userId:'m1',nickname:'민지',rating:5,sentiment:'good',comment:'',rewardHearts:20,rewardTickets:0,defaultsKept:true,createdAt:'2026-11-21T07:00:00Z'}],total:2,page:1,pageSize:30,summary:{count:2,averageRating:3.5,bySentiment:{good:1,bad:1,unsure:0}}};
 const m=load('src/components/console/AiTrials.tsx',{'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useData(url){urls.push(url);return url.startsWith('/admin/ai-photo-reviews')?{data}:{}},State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub}});
 test('stars are whole 1–5',()=>{assert.equal(m.stars(1),'★☆☆☆☆');assert.equal(m.stars(5),'★★★★★');});
 test('the menu opens on the trial list with a 리뷰 switch',()=>{
@@ -24,6 +24,8 @@ test('review list: average, choice counts, member nickname vs visitor id, words 
  assert.match(html,/평균 3\.5/);assert.match(html,/좋아요 1 · 별로예요 1 · 잘 모르겠어요 0/);
  assert.match(html,/비회원 aaaaaaaa/);assert.match(html,/민지/);assert.match(html,/얼굴이 달라요/);assert.match(html,/이용권 0\.5장/);assert.match(html,/하트 20개/);
  assert.match(html,/aria-label="별 2개"/);
+ // 2026-11-23: a review sent with the preselected 5 stars + 좋아요 untouched is marked (only that row)
+ assert.equal(html.match(/기본값 그대로/g)?.length,1);assert.match(html,/<th>한마디<\/th>/);
 });
 // 2026-11-22 user request: the trial list is searchable by the trial id or a PostHog session/visitor number (server validates the value).
 test('trial list: search box sends q only after a search and resets to page 1',()=>{
