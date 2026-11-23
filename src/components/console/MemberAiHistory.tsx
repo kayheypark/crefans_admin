@@ -1,7 +1,7 @@
 'use client';
 // 회원 AI 사진 기록(2026-11-24 사용자 요청: 'AI 체험관리' 히스토리처럼 특정 회원 — 크리에이터 여부 무관 — 이 올린 사진, AI로 만든 사진,
 // 생성 성공·실패 이력을 시간순으로). 서버 /api/v1/admin/members/{id}/ai-history(members.view, 요청 문장은 logs.view도 필요,
-// 열람마다 admin.member_ai_viewed), 사진은 .../ai-history/media/{mediaId}(운영자 세션으로만 전송, 열람마다 admin.member_ai_media_viewed).
+// 열람마다 admin.member_ai_viewed; 회원 브라우저가 보고한 PostHog 리플레이 링크 replays 포함), 사진은 .../ai-history/media/{mediaId}(운영자 세션으로만 전송, 열람마다 admin.member_ai_media_viewed).
 import {useMemo,useState} from 'react';
 import {useData,State} from './ConsoleData';
 import {ConfirmDialog,DialogActions} from './TypedConfirm';
@@ -10,6 +10,7 @@ import {Options,PhotoViewer,type Generation} from './AiTrials';
 
 type Photo={id:string;at:string;deleted:boolean;ready:boolean};
 export type MemberAiHistory={member:{id:string;nickname:string|null;enabled:boolean};promptVisible:boolean;limit:number;truncated:{uploads:boolean;results:boolean;generations:boolean};
+ /** 2026-11-24: PostHog replays reported by the member's browser, oldest first. */replays?:{sessionId:string;at:string;url:string}[];
  uploads:(Photo&{results:string[]})[];results:(Photo&{sourceId:string|null;croppedFrom:string|null})[];generations:Generation[]};
 const date=(v:string)=>new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
 export const memberPhotoUrl=(member:string,media:string)=>`/api/v1/admin/members/${encodeURIComponent(member)}/ai-history/media/${encodeURIComponent(media)}`;
@@ -35,6 +36,7 @@ function MemberAiContent({memberId}:{memberId:string}){
  const shown=new Set(d.generations.map(g=>g.resultId)),extra=d.results.filter(r=>!shown.has(r.id));
  return <div className="ai-trial-detail">
   <p className="muted">회원 {d.member.nickname||d.member.id}{!d.member.enabled&&' · 비활성'} · 사진과 열람은 감사 기록에 남습니다.{!d.promptVisible&&' 요청 문장은 로그 조회 권한이 있어야 보입니다.'}</p>
+  <dl className="ai-trial-summary"><div><dt>리플레이</dt><dd>{d.replays?.length?<span className="ai-trial-replays">{d.replays.map((r,i)=><a key={r.sessionId} href={r.url} target="_blank" rel="noopener noreferrer" title={r.sessionId}>PostHog {i+1} · {date(r.at)}</a>)}</span>:'연결된 리플레이 없음'}</dd></div></dl>
   <h3>올린 사진 {d.uploads.length}장</h3>{cut(d.truncated.uploads)}
   {d.uploads.length?<div className="ai-trial-photos">{d.uploads.map(u=>thumb(u.id,`올린 사진 · ${date(u.at)}${u.results.length?` · 결과 ${u.results.length}장`:''}`))}</div>:<EmptyState>올린 사진이 없습니다.</EmptyState>}
   <h3>생성 히스토리 {d.generations.length}회 (성공 {d.generations.filter(g=>g.outcome==='succeeded').length})</h3>{cut(d.truncated.generations)}
