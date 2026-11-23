@@ -1,3 +1,9 @@
+## 2026-11-23 AI 체험 관리 IP 열·IP 목록·IP 검색 안내 (feat/ai-trial-ip) — dev까지
+
+- 사용자 지시: AI 체험 관리에서 IP 확인·IP 검색. 서버 짝 crefans_server feat/ai-trial-ip(목록 ip, 상세 ips, q=IP 정확 일치).
+- `AiTrials.tsx`: 목록 'IP' 열(없으면 '기록 없음'), 히스토리 요약에 IP 목록(최초~최근·건수), 검색 안내 '… 또는 IP 주소', 빈 결과 문구 '번호·IP'.
+- 검증(맥, 2026-11-23 17:5x KST, worktree npm ci): `npm run typecheck` 0, `npm test` 56/56, `npm run build` 0. 대조: origin/dev 컴포넌트로 새 테스트 1 실패.
+
 ## 2026-11-23 AI 사진 리뷰 목록 '기본값 그대로' 표시 (feat/review-reward-tiers) — dev까지
 
 - 사용자 결정: 리뷰 폼이 별 5·좋아요 기본 선택으로 바뀌어 분석 왜곡 대비로 서버가 defaults_kept 저장 → 콘솔 리뷰 목록 평가 칸에 '기본값 그대로'(true일 때만) 표시, 필터 없음. 열 이름 '한마디'.
