@@ -36,16 +36,18 @@ test('dialog lists uploads, generations (success/failure, prompt when visible) a
 // 2026-11-24 user request: the member's AI photo library — kept and soft-deleted photos with category and times — from the AI photo
 // record. Server: /admin/members/{id}/ai-library (members.view, audited); photos through the same audited ai-history/media route.
 test('library: opened from the AI photo record; kept and deleted photos with category, upload/save/delete times; cleaned files not requested',()=>{
- const lib={member:{id:'m-1',nickname:'회원',enabled:true},limit:500,truncated:false,counts:{total:3,active:1,deleted:2},items:[
-  {id:'l1',category:'mirror',title:'거울 앞',status:'active',uploadedAt:'2026-11-24T00:00:00Z',savedAt:'2026-11-24T00:01:00Z',deletedAt:null,fileDeleted:false,aiGenerated:false,ready:true},
-  {id:'l2',category:'outfit',title:'옛 옷',status:'deleted',uploadedAt:'2026-11-23T00:00:00Z',savedAt:'2026-11-23T00:01:00Z',deletedAt:'2026-11-24T02:00:00Z',fileDeleted:false,aiGenerated:true,ready:true},
-  {id:'l3',category:null,title:null,status:'deleted',uploadedAt:'2026-11-20T00:00:00Z',savedAt:null,deletedAt:null,fileDeleted:true,aiGenerated:false,ready:true}]};
- const paths=[];const L=load('src/components/console/MemberAiLibrary.tsx',{'./ConsoleData':{useData:p=>{paths.push(p);return {data:lib};},State:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials});
+ const lib={member:{id:'m-1',nickname:'회원',enabled:true},limit:500,truncated:false,counts:{total:4,active:2,deleted:2},items:[
+  {id:'l1',category:'mirror',title:'거울 앞',sourceVideo:'ready',status:'active',uploadedAt:'2026-11-24T00:00:00Z',savedAt:'2026-11-24T00:01:00Z',deletedAt:null,fileDeleted:false,aiGenerated:false,ready:true},
+  {id:'l2',category:'outfit',title:'옛 옷',sourceVideo:'processing',status:'deleted',uploadedAt:'2026-11-23T00:00:00Z',savedAt:'2026-11-23T00:01:00Z',deletedAt:'2026-11-24T02:00:00Z',fileDeleted:false,aiGenerated:true,ready:true},
+  {id:'l3',category:null,title:null,status:'deleted',uploadedAt:'2026-11-20T00:00:00Z',savedAt:null,deletedAt:null,fileDeleted:true,aiGenerated:false,ready:true},
+  {id:'l4',category:'video',title:'전체 영상',status:'active',uploadedAt:'2026-11-24T00:00:00Z',savedAt:'2026-11-24T00:01:00Z',deletedAt:null,fileDeleted:false,aiGenerated:false,ready:true,sourceVideo:'ready'}]};
+ const paths=[];const L=load('src/components/console/MemberAiLibrary.tsx',{'./ConsoleData':{useData:p=>{paths.push(p);return {data:lib};},State:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials,'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub}});
  const html=renderToStaticMarkup(React.createElement(L.MemberAiLibraryContent,{memberId:'m-1'}));
  assert.deepEqual(paths,['/admin/members/m-1/ai-library']);
- assert.match(html,/전체 3장 · 유지 중 1장 · 삭제됨 2장/);assert.match(html,/거울샷 · 거울 앞/);assert.match(html,/옷 · 옛 옷 · AI 결과/);assert.match(html,/삭제됨 · 2026\. 11\. 24\./);
+ assert.equal((html.match(/원본 동영상 보기/g)||[]).length,2);assert.match(html,/동영상 준비 중/);assert.doesNotMatch(html,/source-video/,'video is loaded only after an operator opens it');
+ assert.match(html,/전체 4개 · 유지 중 2개 · 삭제됨 2개/);assert.match(html,/거울샷 · 거울 앞/);assert.match(html,/옷 · 옛 옷 · AI 결과/);assert.match(html,/삭제됨 · 2026\. 11\. 24\./);
  assert.match(html,/src="\/api\/v1\/admin\/members\/m-1\/ai-history\/media\/l2"/,'a soft-deleted photo still opens');
- assert.doesNotMatch(html,/media\/l3"/,'a cleaned-up file is not requested');assert.match(html,/원본 파일 정리됨/);assert.match(html,/분류 없음/);
+ assert.doesNotMatch(html,/media\/l[34]"/,'cleaned photos and standalone videos never use the photo preview route');assert.match(html,/동영상 · 전체 영상/);assert.match(html,/원본 파일 정리됨/);assert.match(html,/분류 없음/);
  const section=renderToStaticMarkup(React.createElement(L.MemberAiLibrarySection,{memberId:'m-1'}));assert.match(section,/보관함 사진 보기/);assert.equal(paths.length,1,'the list is fetched only after the operator opens it');
  assert.match(fs.readFileSync('src/components/console/MemberAiHistory.tsx','utf8'),/<MemberAiLibrarySection memberId=\{d\.member\.id\}\/>/);
 });

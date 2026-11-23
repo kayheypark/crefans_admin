@@ -1124,3 +1124,13 @@
 
 ### 2026-11-20 17:3x 체험 히스토리 창 모바일 수정 운영 배포 (admin trial-dialog-20261120)
 - 사용자 지시 "운영에 배포해". prod 7d3e107. 점검 admin /login 200, /console/ai-trials 200, 무인증 admin/ai-trials 401, 복구본 /Users/ethan/crefans-recovery/20261120/trial-dialog-20261120-admin 검증 OK. 운영 콘솔 화면 확인은 사용자 계정 필요라 미확인.
+
+## 2026-11-24 회원 보관함 원본 동영상 재생
+- 2026-11-24 04:02:14 KST, macOS 15.2 / Node 22.7.0, origin/dev 24e07ed 기반 feat/library-source-video, 미커밋. 회원 관리 → AI 사진 기록 → 보관함 사진 보기에서 영상이 연결된 사진의 ‘원본 동영상 보기’ 버튼으로 공용 모달에서 재생·탐색. 변환 중·열람 불가 상태 구분, 재생 실패 메시지. 재생 요청은 버튼을 눌렀을 때만 전송.
+- npm run check(타입 검사와 68/68) 및 git diff --check 종료 0. `bash .local/library-source-video/run-console.sh` 종료 0, Chrome 158.0.8127.36에서 API 대역과 실제 MP4로 원본 재생·탐색·Esc 닫기·버튼 초점 복원 확인. 처음 브라우저 테스트는 비동기 자료가 도착하기 전에 상태를 읽어 대기 추가 후 통과. 캡처 console-original-video.png 육안 확인, SHA-256 0e70cc6e791bf3f406548893453f8bbb4681add079f086255e83b2d77d96066b. 로그/캡처는 .local/library-source-video/. 실제 로그인·운영 배포 미실행.
+
+## 2026-11-24 콘솔에서 단독 보관 영상 열람
+- 2026-11-24 04:08 KST, 기준 24e07ed, feat/library-source-video에서 기존 작업 미커밋 보존. MemberAiLibrary.tsx에 동영상 분류 표시, 단독 영상도 원본 동영상 재생 모달로 연결하고 사진 미리보기 경로에서는 제외.
+- macOS 15.2 / Node 22.7.0. npm run check(타입 검사·테스트 68/68), git diff --check 종료 0. 상태 및 단독 영상의 사진 미리보기 경로 제외는 테스트, 운영 배포 미실행.
+
+- 2026-11-24 08:28 KST, 최신 origin/dev 기준 통합. 콘솔 타입 검사 및 테스트 68개 통과. git diff --cached --check 통과.
