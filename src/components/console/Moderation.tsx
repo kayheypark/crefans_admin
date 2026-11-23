@@ -67,14 +67,14 @@ export function PostReview({post,canEdit,reload}:{post:ReviewablePost;canEdit:bo
  async function review(){if(busy)return;setBusy(true);setError('');try{await api(`/admin/posts/${encodeURIComponent(post.id)}/review`,{});reload();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  return <div className="actions"><span>미검수</span>{canEdit&&<button type="button" disabled={busy} onClick={()=>void review()}>{busy?'저장 중…':'검수 완료'}</button>}{error&&<span role="alert" className="error">{error}</span>}</div>;
 }
-export type ErasableMember={id:string;email:string;nickname:string;withdrawn_at:string|null;purged_at:string|null};
+export type ErasableMember={id:string;email:string;released_email?:string|null;nickname:string;withdrawn_at:string|null;purged_at:string|null};
 // SUPER_ADMIN only. The server refuses while subscriptions, beans, earnings or receivables are left, and checks the typed email.
 export function MemberErase({member,reload}:{member:ErasableMember;reload:()=>void}){
  const [open,setOpen]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),notify=useSnackbar();
  if(member.purged_at)return <span>삭제됨</span>;
  async function erase(confirmEmail:string){if(busy)return;if(!reason.trim()){setError('삭제 사유를 입력해주세요.');return;}setBusy(true);setError('');try{const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(member.id)}/erase`,{reason,confirmEmail});setOpen(false);setReason('');notify(r.message);reload();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  return <div className="actions">{member.withdrawn_at&&<span>탈퇴 · 파기 대기</span>}<button type="button" onClick={()=>{setOpen(true);setError('');}}>회원 삭제</button>
-  {open&&<TypedConfirmDialog title="회원 삭제" phrase={member.email} actionLabel="삭제" busyLabel="삭제 중…" busy={busy} error={error} onCancel={()=>setOpen(false)} onConfirm={typed=>void erase(typed)}>
+  {open&&<TypedConfirmDialog title="회원 삭제" phrase={member.released_email||member.email} actionLabel="삭제" busyLabel="삭제 중…" busy={busy} error={error} onCancel={()=>setOpen(false)} onConfirm={typed=>void erase(typed)}>
    <p><strong>{member.nickname}</strong></p>
    <p className="muted">30일 유예 없이 바로 파기합니다. 이메일·이름·프로필·게시물·본인확인 값이 지워지고 되돌릴 수 없습니다. 댓글·메시지는 &lsquo;탈퇴한 사용자&rsquo;로 남고, 결제·정산 기록은 법정 보관을 위해 회원 번호로 남습니다. 같은 이메일로 바로 다시 초대·가입할 수 있습니다.</p>
    <p className="muted">자동 갱신 구독, 남은 콩, 남은 수익, 진행 중 출금, 미수금, 판매 중 멤버십이 있으면 삭제되지 않습니다.</p>
