@@ -1,3 +1,8 @@
+## 2026-11-24 재가입 계정 '이전 계정 제한 승계' 표시 (feat/rejoin-withdrawn) — dev까지
+
+- 서버 짝: 재가입 계정이 이전 계정의 유효한 이용 제한을 승계하면 suspension_from. 회원 목록 계정 상태에 '· 이전 계정 제한 승계'(해제되면 사라짐). 이용 제한 칸·이력은 기존 그대로(이력에 member.suspension_inherited 행).
+- 검증: typecheck 0, npm test 68/68(표시 테스트는 변경 전 코드로 1건 실패=대조). 실제 화면 확인 안 함.
+
 ## 2026-11-24 탈퇴 계정·재가입 계정 구분 + '카메라 뒷면' 라벨 제거 (feat/rejoin-withdrawn) — dev까지, 운영 배포 안 함
 
 - 서버 짝: 탈퇴 시 이메일·CI·휴대폰 해시를 풀고 원래 값은 released_*, 재가입 계정은 rejoined_from(같은 사람의 최초 탈퇴 계정). admin/members 검색은 원래 이메일·번호도 찾음.
