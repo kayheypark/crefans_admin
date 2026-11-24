@@ -40,10 +40,21 @@ test('AI photo usage: shows today count, per-creator reset is off when unused, r
  await add.getByLabel('크리에이터 핸들').fill('console_creator');await add.getByLabel('허용 사유').fill('횟수 초기화 확인');await add.getByRole('button',{name:'허용',exact:true}).click();
  const row=page.locator('tbody tr').filter({hasText:'@console_creator'});await expect(row).toContainText(/0\/\d+회/);
  await expect(row.getByRole('button',{name:'횟수 초기화',exact:true})).toBeDisabled();
- await page.getByRole('button',{name:'오늘 횟수 전체 초기화',exact:true}).click();const all=page.getByRole('dialog',{name:'오늘 사용 횟수 전체 초기화'});
- const go=all.getByRole('button',{name:'전체 초기화',exact:true});await all.getByLabel(/그대로 입력하세요/).fill('전체 초기화');await expect(go).toBeDisabled();
- await all.getByLabel('초기화 사유').fill('점검 후 전체 복구');await expect(go).toBeEnabled();await page.screenshot({path:'test-results/ai-photo-reset-all.png'});await go.click();
- await expect(page.getByText('오늘 사용한 크리에이터가 없어 초기화할 것이 없습니다.')).toBeVisible();
+ for(const [scope,label] of [
+  ['all','오늘 횟수 전체 초기화'],['members','회원 전체 초기화'],['creators','크리에이터 초기화'],
+  ['fans','일반(팬) 회원 초기화'],['guests','비회원 초기화'],
+ ]){
+  await page.getByRole('button',{name:label,exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:label});
+  const submit=dialog.getByRole('button',{name:'초기화',exact:true});
+  await dialog.getByLabel(/그대로 입력하세요/).fill('전체 초기화');
+  await expect(submit).toBeDisabled();
+  await dialog.getByLabel('초기화 사유').fill('점검 후 복구');
+  const request=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/admin/ai-photo-grants/quota-reset'));
+  await submit.click();
+  expect((await request).postDataJSON()).toEqual({scope,reason:'점검 후 복구',confirm:'전체 초기화'});
+  await expect(dialog).toBeHidden();
+ }
  await page.setViewportSize({width:390,height:844});await page.reload();await expect(row).toBeVisible();await expect(page.locator('body')).toHaveJSProperty('scrollWidth',390);await page.screenshot({path:'test-results/ai-photo-usage-mobile.png',fullPage:true});
  await row.getByRole('button',{name:'해제',exact:true}).click();const revoke=page.getByRole('dialog',{name:'AI 사진 편집 허용 해제'});await revoke.getByLabel('해제 사유').fill('테스트 정리');await revoke.getByRole('button',{name:'해제',exact:true}).click();await expect(page.getByText('아직 허용한 크리에이터가 없습니다.')).toBeVisible();
  expect(errors).toEqual([]);
