@@ -14,7 +14,7 @@ test('AI photo allow-list: grant, history and revoke with reasons, on desktop an
  const row=page.locator('tbody tr').filter({hasText:'@console_creator'});await expect(row).toContainText('코스프레 화보 시범 운영 대상');await expect(row).toContainText('테스트 크리에이터');
  await page.screenshot({path:'test-results/ai-photo-desktop.png',fullPage:true});
  await page.getByRole('button',{name:'크리에이터 허용',exact:true}).click();await add.getByLabel('크리에이터 핸들').fill('console_creator');await add.getByLabel('허용 사유').fill('중복 확인');await add.getByRole('button',{name:'허용',exact:true}).click();
- await expect(add.getByRole('alert')).toContainText('이미 허용된 크리에이터입니다.');await add.getByRole('button',{name:'취소',exact:true}).click();
+ await expect(add.getByRole('alert')).toContainText('이미 허용된 회원입니다.');await add.getByRole('button',{name:'취소',exact:true}).click();
  await row.getByRole('button',{name:'해제',exact:true}).click();const revoke=page.getByRole('dialog',{name:'AI 사진 편집 허용 해제'});
  await expect(revoke.getByRole('button',{name:'해제',exact:true})).toBeDisabled();await revoke.getByLabel('해제 사유').fill('시범 운영 종료');await revoke.getByRole('button',{name:'해제',exact:true}).click();
  await expect(page.getByText('AI 사진 편집 허용을 해제했습니다.')).toBeVisible();await expect(page.getByText('아직 허용한 크리에이터가 없습니다.')).toBeVisible();
