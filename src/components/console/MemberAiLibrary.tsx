@@ -2,7 +2,7 @@
 // 회원 AI 사진 보관함(2026-11-24 사용자 요청): 회원이 '내 보관함'에 넣은 사진 전체 — 유지 중인 것과 회원이 지운 것('삭제됨', 소프트 삭제라
 // 원본이 남음) — 을 분류·이름·업로드/보관/삭제 시각과 함께. 'AI 사진 기록' 대화상자에서 열며, 서버 /api/v1/admin/members/{id}/ai-library
 // (members.view, 열람마다 admin.member_ai_library_viewed), 사진은 AI 사진 기록과 같은 .../ai-history/media/{mediaId}(열람마다 감사 기록).
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useMemo,useState} from 'react';
 import {useData,State} from './ConsoleData';
 import {EmptyState} from './EmptyState';
 import {PhotoViewer} from './AiTrials';
@@ -24,40 +24,10 @@ export function libraryCaption(i:MemberAiLibraryItem){
 }
 
 function VideoThumbnail({src,label,onOpen}:{src:string;label:string;onOpen:()=>void}){
- const tile=useRef<HTMLButtonElement>(null),player=useRef<HTMLVideoElement>(null);
- const [visible,setVisible]=useState(false),[frame,setFrame]=useState<string|null>(null),[failed,setFailed]=useState(false);
- useEffect(()=>{
-  if(!tile.current)return;
-  if(typeof IntersectionObserver==='undefined'){setVisible(true);return;}
-  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();setVisible(true);}});
-  observer.observe(tile.current);
-  return()=>observer.disconnect();
- },[]);
- useEffect(()=>{
-  const video=player.current;if(!video)return;
-  video.muted=true;
-  void video.play().catch(()=>setFailed(true));
-  const timeout=window.setTimeout(()=>setFailed(true),8000);
-  return()=>{window.clearTimeout(timeout);video.pause();};
- },[visible,frame,failed]);
- function capture(video:HTMLVideoElement){
-  if(video.readyState<2||!video.videoWidth||!video.videoHeight)return;
-  try{
-   const scale=Math.min(1,360/Math.max(video.videoWidth,video.videoHeight));
-   const canvas=document.createElement('canvas');
-   canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
-   canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
-   const context=canvas.getContext('2d');
-   if(!context){setFailed(true);return;}
-   context.drawImage(video,0,0,canvas.width,canvas.height);
-   setFrame(canvas.toDataURL('image/jpeg',0.86));
-  }catch{setFailed(true);}
- }
- return <button ref={tile} type="button" className="ai-trial-thumb ai-trial-gone ai-library-video-thumb" aria-label={`${label} 미리보기 재생`} onClick={onOpen}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- the frame is generated in the authenticated browser */}
-  {frame?<img src={frame} alt=""/>:visible&&!failed&&<video ref={player} src={src} muted playsInline preload="auto" aria-hidden="true"
-   onTimeUpdate={event=>{const video=event.currentTarget;const position=Number.isFinite(video.duration)?Math.min(.15,video.duration/2):.15;if(!video.paused&&video.currentTime>=position)capture(video);}}
-   onEnded={event=>capture(event.currentTarget)} onError={()=>setFailed(true)}/>}
+ const [failed,setFailed]=useState(false);
+ return <button type="button" className="ai-trial-thumb ai-trial-gone ai-library-video-thumb" aria-label={`${label} 미리보기 재생`} onClick={onOpen}>
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated admin route */}
+  {!failed&&<img src={`${src}/thumbnail`} alt="" loading="lazy" onError={()=>setFailed(true)}/>}
   <span className="ai-library-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="m9 5 11 7-11 7z"/></svg></span>
  </button>;
 }
