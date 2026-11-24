@@ -34,3 +34,40 @@ test('조회 권한만 있으면 공개 전환 대신 처리 이력만 본다·�
  await page.goto('/console/content');await expect(page.getByRole('button',{name:'미공개로 전환',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'공개 이력',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog.getByLabel('변경 사유')).toHaveCount(0);
  const creator=dialog.getByRole('row',{name:/하늘 크리에이터/});await expect(creator).toContainText('다시 공개 (미공개→공개)');await expect(creator).toContainText('크리에이터 · 하늘 크리에이터');await expect(creator.getByRole('cell').nth(3)).toHaveText('—');
  await expect(dialog.getByRole('row',{name:/신고 검토/})).toContainText('검수');await page.screenshot({path:'.local/post-unpublish-20261107/'+(page.viewportSize()!.width<768?'mobile':'pc')+'-console-history-readonly.png',fullPage:true});expect([...mutations]).toEqual([]);});
+
+test('일반 회원 무료 횟수 초기화 후 회원 목록의 보유 이용권을 다시 조회한다',async({page})=>{
+ const calls:unknown[]=[];
+ const member={id:'fan-1',nickname:'일반 회원 QA',email:'fan@example.test',enabled:true,creator:null,status:'CONFIRMED',created_at:'2026-11-24T00:00:00Z'};
+ const creator={...member,id:'creator-1',email:'creator@example.test',nickname:'크리에이터 QA',creator:{display_name:'크리에이터 QA',is_verified:true}};
+ const balance={usedToday:2.5,freeRemaining:7.5,paidRemaining:4.5,rewardRemaining:2.5,remaining:14.5};
+ let used=balance;
+ await page.route('**/api/v1/admin/**',async route=>{
+  const path=new URL(route.request().url()).pathname;
+  let data:unknown=null;
+  if(path.endsWith('/me'))data={id:'qa',name:'검수',role:'ADMIN',permissions:{members:{view:true,update:true}}};
+  if(path.endsWith('/members'))data={items:[{...member,spendableBeans:1234,aiPhotoBalance:used},{...creator,spendableBeans:0,aiPhotoBalance:balance}],total:2,page:1};
+  if(path.endsWith('/ai-photo-quota-reset')){
+   calls.push({path,method:route.request().method(),body:route.request().postDataJSON()});
+   used={...balance,usedToday:0,freeRemaining:10,remaining:17};
+   data={message:'초기화했습니다.'};
+  }
+  await route.fulfill({json:{success:true,data,errorMessage:null,errorCode:null}});
+ });
+ await page.goto('/console/members');
+ const fan=page.getByRole('row',{name:/fan@example\.test/}).first();
+ const creatorRow=page.getByRole('row').filter({hasText:'크리에이터 QA'}).filter({hasNotText:'일반 회원 QA'});
+ await expect(fan).toContainText('14.5장 보유');
+ await expect(fan.getByRole('cell',{name:'1,234콩',exact:true})).toBeVisible();
+ await expect(creatorRow.getByRole('cell',{name:'0콩',exact:true})).toBeVisible();
+ await expect(creatorRow.getByRole('button',{name:'오늘 횟수 초기화'})).toHaveCount(0);
+ await fan.getByRole('button',{name:'오늘 횟수 초기화'}).click();
+ const dialog=page.getByRole('dialog',{name:'오늘 무료 횟수 초기화'});
+ const submit=dialog.getByRole('button',{name:'초기화',exact:true});
+ await expect(submit).toBeDisabled();
+ await dialog.getByLabel('초기화 사유').fill('일반 회원 요청 QA');
+ await submit.click();
+ await expect(dialog).toBeHidden();
+ expect(calls).toEqual([{path:'/api/v1/admin/members/fan-1/ai-photo-quota-reset',method:'POST',body:{reason:'일반 회원 요청 QA'}}]);
+ await expect(fan).toContainText('17장 보유');
+ await expect(fan.getByRole('button',{name:'오늘 횟수 초기화'})).toBeDisabled();
+});

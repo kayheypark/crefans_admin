@@ -18,16 +18,16 @@ type Grant={id:string;quantity:number;revokedQuantity:number;status:'granted'|'r
 type Credits={member:{id:string;nickname:string;enabled:boolean};rewardCredits:number;max:number;items:Grant[]};
 const date=(value:string)=>new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
 
-function AiCreditsDialog({memberId,name,canUpdate,onClose}:{memberId:string;name:string;canUpdate:boolean;onClose:()=>void}){
+function AiCreditsDialog({memberId,name,canUpdate,onClose,onChanged}:{memberId:string;name:string;canUpdate:boolean;onClose:()=>void;onChanged:()=>void}){
  const state=useData<Credits>(`/admin/members/${encodeURIComponent(memberId)}/ai-credits`),snackbar=useSnackbar();
  const [quantity,setQuantity]=useState('1'),[message,setMessage]=useState(''),[reason,setReason]=useState(''),[requestId,setRequestId]=useState(newRequestId),[confirming,setConfirming]=useState(false);
  const [revoking,setRevoking]=useState<Grant|null>(null),[revokeReason,setRevokeReason]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const qty=Number(quantity),valid=validCreditQuantity(qty)&&validCreditReason(reason)&&message.trim().length<=AI_CREDIT_MESSAGE_MAX;
  async function send(){if(busy||!valid)return;setBusy(true);setError('');
-  try{const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/ai-credits`,{quantity:qty,reason:reason.trim(),memberMessage:message.trim()||null,requestId});snackbar(r.message);setQuantity('1');setMessage('');setReason('');setRequestId(newRequestId());setConfirming(false);state.reload();}
+  try{const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/ai-credits`,{quantity:qty,reason:reason.trim(),memberMessage:message.trim()||null,requestId});snackbar(r.message);setQuantity('1');setMessage('');setReason('');setRequestId(newRequestId());setConfirming(false);state.reload();onChanged();}
   catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function revoke(e:React.FormEvent){e.preventDefault();if(!revoking||busy||!validCreditReason(revokeReason))return;setBusy(true);setError('');
-  try{const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/ai-credits/${encodeURIComponent(revoking.id)}/revoke`,{reason:revokeReason.trim()});snackbar(r.message);setRevoking(null);state.reload();}
+  try{const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/ai-credits/${encodeURIComponent(revoking.id)}/revoke`,{reason:revokeReason.trim()});snackbar(r.message);setRevoking(null);state.reload();onChanged();}
   catch(err){setError((err as Error).message);}finally{setBusy(false);}}
  return <ConfirmDialog title={`${name} AI 사진 이용권`} onCancel={()=>{if(!busy)onClose();}}><State {...state}/>{state.data&&<div className="editor">
   <p>현재 보상 이용권 <strong>{state.data.rewardCredits}장</strong>{!state.data.member.enabled&&<span className="error"> · 비활성 회원(보낼 수 없음)</span>}</p>
@@ -40,7 +40,33 @@ function AiCreditsDialog({memberId,name,canUpdate,onClose}:{memberId:string;name
  </div>}</ConfirmDialog>;
 }
 
-export function AiCreditsButton({memberId,name,canUpdate}:{memberId:string;name:string;canUpdate:boolean}){
+export function AiCreditsButton({memberId,name,canUpdate,onChanged}:{memberId:string;name:string;canUpdate:boolean;onChanged:()=>void}){
  const [open,setOpen]=useState(false);
- return <><button type="button" onClick={()=>setOpen(true)}>{canUpdate?'이용권 보내기':'이용권 내역'}</button>{open&&<AiCreditsDialog memberId={memberId} name={name} canUpdate={canUpdate} onClose={()=>setOpen(false)}/>}</>;
+ return <><button type="button" onClick={()=>setOpen(true)}>{canUpdate?'이용권 보내기':'이용권 내역'}</button>{open&&<AiCreditsDialog memberId={memberId} name={name} canUpdate={canUpdate} onChanged={onChanged} onClose={()=>setOpen(false)}/>}</>;
+}
+
+export function ResetFanAiQuotaButton({memberId,name,usedToday,onChanged}:{memberId:string;name:string;usedToday:number;onChanged:()=>void}){
+ const snackbar=useSnackbar();
+ const [open,setOpen]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const trimmed=reason.trim(),valid=trimmed.length>=2&&trimmed.length<=500;
+ async function reset(event:React.FormEvent){
+  event.preventDefault();
+  if(busy||!valid)return;
+  setBusy(true);setError('');
+  try{
+   const result=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/ai-photo-quota-reset`,{reason:trimmed});
+   snackbar(result.message);setOpen(false);onChanged();
+  }catch(e){setError((e as Error).message);}
+  finally{setBusy(false);}
+ }
+ return <><button type="button" disabled={usedToday<=0} onClick={()=>{setReason('');setError('');setOpen(true);}}>오늘 횟수 초기화</button>
+  {open&&<ConfirmDialog title="오늘 무료 횟수 초기화" onCancel={()=>{if(!busy)setOpen(false);}}>
+   <form className="editor" onSubmit={reset}>
+    <p>{name || '이 회원'}님의 오늘 무료 사용 기록 {usedToday}회를 초기화합니다.</p>
+    <label>초기화 사유<textarea autoFocus required minLength={2} maxLength={500} value={reason} disabled={busy} onChange={event=>setReason(event.target.value)}/></label>
+    {error&&<p role="alert" className="error">{error}</p>}
+    <DialogActions><button type="button" disabled={busy} onClick={()=>setOpen(false)}>취소</button><button type="submit" className="primary" disabled={busy||!valid}>{busy?'처리 중…':'초기화'}</button></DialogActions>
+   </form>
+  </ConfirmDialog>}
+ </>;
 }
