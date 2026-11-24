@@ -480,3 +480,6 @@ button.danger{color:var(--danger)}
 .advisor-log-detail{margin-top:20px;padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
 .advisor-log-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.advisor-log-head h2{margin:0}
 .advisor-log-text{white-space:pre-wrap;word-break:break-word;margin:0 0 12px;padding:10px 12px;border-radius:var(--r);background:var(--surface-2)}
+.ai-trial-photo .ai-library-video-thumb{position:relative;display:block;overflow:hidden;cursor:pointer}
+.ai-trial-photo .ai-library-video-thumb img,.ai-trial-photo .ai-library-video-thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:inherit}
+.ai-library-play{position:absolute;bottom:8px;left:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgb(17 24 39/.8);color:#fff;pointer-events:none}

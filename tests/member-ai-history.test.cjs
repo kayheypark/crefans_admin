@@ -44,10 +44,10 @@ test('library: opened from the AI photo record; kept and deleted photos with cat
  const paths=[];const L=load('src/components/console/MemberAiLibrary.tsx',{'./ConsoleData':{useData:p=>{paths.push(p);return {data:lib};},State:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials,'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub}});
  const html=renderToStaticMarkup(React.createElement(L.MemberAiLibraryContent,{memberId:'m-1'}));
  assert.deepEqual(paths,['/admin/members/m-1/ai-library']);
- assert.equal((html.match(/원본 동영상 보기/g)||[]).length,2);assert.match(html,/동영상 준비 중/);assert.doesNotMatch(html,/source-video/,'video is loaded only after an operator opens it');
+ assert.equal((html.match(/원본 동영상 보기/g)||[]).length,2);assert.match(html,/동영상 준비 중/);assert.doesNotMatch(html,/source-video/,'original bytes are not loaded before a video tile is visible or the player is opened');
  assert.match(html,/전체 4개 · 유지 중 2개 · 삭제됨 2개/);assert.match(html,/거울샷 · 거울 앞/);assert.match(html,/옷 · 옛 옷 · AI 결과/);assert.match(html,/삭제됨 · 2026\. 11\. 24\./);
  assert.match(html,/src="\/api\/v1\/admin\/members\/m-1\/ai-history\/media\/l2"/,'a soft-deleted photo still opens');
- assert.doesNotMatch(html,/media\/l[34]"/,'cleaned photos and standalone videos never use the photo preview route');assert.match(html,/동영상 · 전체 영상/);assert.match(html,/원본 파일 정리됨/);assert.match(html,/분류 없음/);
+ assert.doesNotMatch(html,/media\/l[34]"/,'cleaned photos and standalone videos never use the photo preview route');assert.match(html,/동영상 · 전체 영상 미리보기 재생/);assert.match(html,/원본 파일 정리됨/);assert.match(html,/분류 없음/);
  const section=renderToStaticMarkup(React.createElement(L.MemberAiLibrarySection,{memberId:'m-1'}));assert.match(section,/보관함 사진 보기/);assert.equal(paths.length,1,'the list is fetched only after the operator opens it');
  assert.match(fs.readFileSync('src/components/console/MemberAiHistory.tsx','utf8'),/<MemberAiLibrarySection memberId=\{d\.member\.id\}\/>/);
 });

@@ -1134,3 +1134,9 @@
 - macOS 15.2 / Node 22.7.0. npm run check(타입 검사·테스트 68/68), git diff --check 종료 0. 상태 및 단독 영상의 사진 미리보기 경로 제외는 테스트, 운영 배포 미실행.
 
 - 2026-11-24 08:28 KST, 최신 origin/dev 기준 통합. 콘솔 타입 검사 및 테스트 68개 통과. git diff --cached --check 통과.
+
+- 2026-11-24 08:30 KST 개발 배포 완료. GitLab dev 및 devbox 마지막 성공 SHA 464a1d4. devbox deploy-dev.sh all 로그 deploy-logs/20261124-083021.log 실패 0, 개발 서버에서 원격 확인 종료 0. 개발 HTTPS 콘솔 200. 로컬 콘솔 테스트 68/68, 개발 콘솔 실로그인은 미실행. 운영 배포 없음.
+
+## 2026-11-24 회원 AI 사진 보관함 동영상 썸네일
+- 기준 464a1d4. MemberAiLibrary.tsx의 단독 동영상 카드에 실제 영상 프레임과 재생 표식을 표시. 화면 안에 들어온 재생 준비 완료 카드만 기존 members.view 인증·감사 경로에서 영상을 열고 초반 프레임을 JPEG로 캡처한 뒤 자동 재생 종료. 카드·원본 버튼에서 기존 원본 모달을 연다. 사진으로 추출한 영상의 카드에는 기존 선택 사진이 표시됨. 화면에 들어온 동영상의 썸네일 요청도 기존 영상 열람 감사 경로에 기록.
+- macOS 15.2 / Node 22.7.0, npm run check(68/68)·git diff --check 종료 0. bash .local/admin-thumbnail/run.sh 종료 0. Chrome 158.0.8127.36·WebKit 26.0, 320·390px에서 스크롤 전 영상 요청 없음, 단독 영상 썸네일 360×203의 실제 픽셀·원본 팝업 열기·Esc 후 초점 복귀 확인. 영상 응답은 Range 대역과 실제 MP4. 첫 WebKit 검사의 클릭은 버튼에 초점을 주지 않아 키보드 Enter로 초점 복귀를 다시 검사.
