@@ -151,8 +151,8 @@ th.number,td.number{text-align:right;font-variant-numeric:tabular-nums;white-spa
   .nav-backdrop{display:block;position:fixed;inset:56px 0 0;z-index:5;background:rgba(15,23,42,.36)}
   @media(prefers-reduced-motion:reduce){.nav-drawer{transition:none}}
   .main{padding:16px 16px 40px}
-  /* The same scroll container must own both axes for sticky table headers. */
-  .main .table-wrap{max-height:70dvh;overflow:auto;isolation:isolate}
+  /* Let the page own vertical scrolling while wide tables can scroll sideways. */
+  .main .table-wrap{overflow-x:auto;isolation:isolate}
   .main .mobile-table-wrap{display:block}
   .main .table-wrap table{border-collapse:separate;border-spacing:0}
   .main .table-wrap thead{position:sticky;top:0;z-index:1;box-shadow:0 1px 0 var(--border)}
@@ -543,8 +543,4 @@ button.danger{color:var(--danger)}
   font-size:0.6875rem;line-height:1.5
  }
  .main p.notice{padding:8px 10px;margin-bottom:10px}
-}
-
-@media(max-width:1079px){
- .main :is(.ai-trials,.ai-reviews) .table-wrap{max-height:none}
 }
