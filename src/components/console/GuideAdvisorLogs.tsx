@@ -60,7 +60,7 @@ export function GuideAdvisorLogs(){
    <label>결과<select value={result} onChange={e=>{setResult(e.target.value);setPage(1);}}><option value="">전체</option>{(Object.keys(RESULT_LABEL) as AdvisorResult[]).map(k=><option key={k} value={k}>{RESULT_LABEL[k]}</option>)}</select></label>
    <button type="submit">검색</button>{search&&<button type="button" onClick={()=>find('')}>전체 보기</button>}
   </form>
-  <State {...state}/>{d&&<>{d.items.length?<div className="table-wrap"><table><thead><tr><th>시각</th><th>출처</th><th>질문자</th><th>질문</th><th>결과</th><th>관리</th></tr></thead>
+  <State {...state}/>{d&&<>{d.items.length?<div className="table-wrap"><table data-mobile-key="3"><thead><tr><th>시각</th><th>출처</th><th>질문자</th><th>질문</th><th>결과</th><th>관리</th></tr></thead>
    <tbody>{d.items.map(r=><tr key={r.id} aria-selected={selected===r.id||undefined}><td>{date(r.at)}</td><td>{SOURCE_LABEL[r.source]}</td><td title={r.memberId||r.guestId||r.clientKey||''}>{asker(r)}</td>
     <td className="advisor-log-question">{r.question}</td><td><span className="advisor-log-result" data-result={r.result}>{resultText(r)}</span>{r.replay&&<small className="muted"> · 리플레이</small>}</td>
     <td><div className="actions"><button type="button" onClick={()=>setSelected(r.id)}>상세</button></div></td></tr>)}</tbody></table></div>:<EmptyState>{search||source||result?'조건에 맞는 질문이 없습니다.':'아직 질문 기록이 없습니다.'}</EmptyState>}

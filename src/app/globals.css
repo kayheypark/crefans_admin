@@ -512,3 +512,28 @@ button.danger{color:var(--danger)}
  .page-head h1{font-size:18px}
  .loading-veil~.member-mobile-list{opacity:.45;pointer-events:none}
 }
+
+@media(max-width:767px){
+ .table-wrap{display:block;min-width:0;max-width:100%;isolation:isolate;overscroll-behavior-x:contain}
+ .table-wrap table{border-collapse:separate;border-spacing:0}
+ .table-wrap :is(th,td){padding:7px 8px}
+ .table-wrap td{font-size:13px;line-height:1.45}
+ .table-wrap thead{z-index:2}
+ .table-wrap table:not([data-mobile-key])> :is(thead,tbody)>tr>:first-child:not([colspan]),
+ .table-wrap table[data-mobile-key="2"]> :is(thead,tbody)>tr>:nth-child(2),
+ .table-wrap table[data-mobile-key="3"]> :is(thead,tbody)>tr>:nth-child(3){
+  position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 var(--border);
+  min-width:5em;max-width:min(34vw,10rem);white-space:normal;overflow-wrap:anywhere
+ }
+ .table-wrap :is(td small,td a){white-space:normal;overflow-wrap:anywhere}
+ .table-wrap button,.filters button,.section-head button,.pager button,.tabs button,.dialog-actions button{
+  min-height:44px;padding-inline:8px;font-size:13px
+ }
+ .table-wrap .actions{min-width:0;width:max-content;max-width:58vw;gap:6px}
+ .main .page-head,.main .section-head{flex-wrap:wrap;gap:8px}
+ .main .filters,.main .tabs,.dialog .tabs{min-width:0;max-width:100%}
+ .filters :is(input,select),.editor :is(input,select,textarea){max-width:100%;min-width:0}
+ .period-pills{max-width:100%;flex-wrap:wrap}
+ .dialog{min-width:0;grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+ .dialog-actions{min-width:0;flex-wrap:wrap}
+}
