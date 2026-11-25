@@ -72,7 +72,7 @@ function Payments({canUpdate}:{canUpdate:boolean}){
   <div className="filters"><label>상태<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}>{paymentStatuses.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
   {error&&<p role="alert" className="error">{error}</p>}
   <State {...state}/>
-  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='awaiting'?'입금 대기 주문이 없습니다.':'해당 상태의 주문이 없습니다.'}><div className="table-wrap"><table aria-label="무통장입금 주문"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">금액</th><th>입금자명</th><th>기한</th><th>상태</th><th>현금영수증</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{items.map(p=>{const left=timeLeft(p.expiresAt,now),receipt=numbers[p.id];return <tr key={p.id}>
+  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='awaiting'?'입금 대기 주문이 없습니다.':'해당 상태의 주문이 없습니다.'}><div className="table-wrap"><table data-mobile-key="2" aria-label="무통장입금 주문"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">금액</th><th>입금자명</th><th>기한</th><th>상태</th><th>현금영수증</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{items.map(p=>{const left=timeLeft(p.expiresAt,now),receipt=numbers[p.id];return <tr key={p.id}>
    <td>{kind(p.kind)}</td><td>{p.orderId}</td><td>{p.memberId}</td><td className="number">{won(p.amount)}</td><td>{p.depositorName}</td>
    <td>{date(p.expiresAt)}{p.status==='awaiting'&&<small className={left?undefined:'deposit-overdue'}> {left||'기한 지남 · 자동 취소 대기'}</small>}</td>
    <td>{p.statusLabel}{p.status==='confirmed'&&<small> 입금 {date(p.receivedAt)}{p.depositReference&&` · ${p.depositReference}`}</small>}{p.cancelReason&&<small> {p.cancelReason}</small>}</td>
@@ -146,7 +146,7 @@ function Refunds({canUpdate}:{canUpdate:boolean}){
   <div className="filters"><label>상태<select value={status} onChange={e=>setStatus(e.target.value)}>{refundStatuses.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
   {error&&<p role="alert" className="error">{error}</p>}
   <State {...state}/>
-  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='requested'?'이체할 환불이 없습니다.':'해당 상태의 환불이 없습니다.'}><div className="table-wrap"><table aria-label="환불 이체"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">환불액</th><th>환불 계좌</th><th>요청일</th><th>이체 기한</th><th>상태</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{items.map(r=>{const overdue=refundOverdue(r,now),a=accounts[r.id];return <tr key={r.id}>
+  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='requested'?'이체할 환불이 없습니다.':'해당 상태의 환불이 없습니다.'}><div className="table-wrap"><table data-mobile-key="2" aria-label="환불 이체"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">환불액</th><th>환불 계좌</th><th>요청일</th><th>이체 기한</th><th>상태</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{items.map(r=>{const overdue=refundOverdue(r,now),a=accounts[r.id];return <tr key={r.id}>
    <td>{kind(r.kind)}</td><td>{r.orderId}</td><td>{r.memberId}</td><td className="number">{won(r.amount)}</td>
    <td>{r.bankName}{a&&<div className="payout-number"><span>{a.bankName} · {a.holder}</span><code>{a.accountNumber}</code></div>}</td>
    <td>{date(r.createdAt)}</td>
