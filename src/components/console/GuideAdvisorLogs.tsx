@@ -2,6 +2,7 @@
 // AI 가이드 질문 기록(2026-11-24 사용자 요청): guide.crefans.com 과 서비스 고객센터 AI 가이드에 들어온 질문과 답변. 서버
 // /api/v1/admin/guide-advisor-logs(members.view + logs.view, 목록·상세 열람마다 감사 기록). 회원이면 그 회원의 AI 사진 기록(리플레이 포함),
 // 비회원 체험이면 체험 히스토리, PostHog 세션이 있으면 리플레이로 잇는다. 기록은 기간 제한 없이 보관되고 회원 파기 때 함께 지워진다.
+import {TotalRow} from './TotalRow';
 import {useEffect,useRef,useState} from 'react';
 import {useData,State} from './ConsoleData';
 import {ConfirmDialog,DialogActions} from './TypedConfirm';
@@ -61,7 +62,7 @@ export function GuideAdvisorLogs(){
    <button type="submit">검색</button>{search&&<button type="button" onClick={()=>find('')}>전체 보기</button>}
   </form>
   <State {...state}/>{d&&<>{d.items.length?<div className="table-wrap"><table data-mobile-key="3"><thead><tr><th>시각</th><th>출처</th><th>질문자</th><th>질문</th><th>결과</th><th>관리</th></tr></thead>
-   <tbody>{d.items.map(r=><tr key={r.id} aria-selected={selected===r.id||undefined}><td>{date(r.at)}</td><td>{SOURCE_LABEL[r.source]}</td><td title={r.memberId||r.guestId||r.clientKey||''}>{asker(r)}</td>
+   <tbody><TotalRow count={d.total}/>{d.items.map(r=><tr key={r.id} aria-selected={selected===r.id||undefined}><td>{date(r.at)}</td><td>{SOURCE_LABEL[r.source]}</td><td title={r.memberId||r.guestId||r.clientKey||''}>{asker(r)}</td>
     <td className="advisor-log-question">{r.question}</td><td><span className="advisor-log-result" data-result={r.result}>{resultText(r)}</span>{r.replay&&<small className="muted"> · 리플레이</small>}</td>
     <td><div className="actions"><button type="button" onClick={()=>setSelected(r.id)}>상세</button></div></td></tr>)}</tbody></table></div>:<EmptyState>{search||source||result?'조건에 맞는 질문이 없습니다.':'아직 질문 기록이 없습니다.'}</EmptyState>}
    <div className="pager"><span>총 {d.total.toLocaleString()}건</span><button type="button" disabled={state.loading||page<=1} onClick={()=>setPage(v=>v-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(d.total/d.pageSize))}</span><button type="button" disabled={state.loading||page*d.pageSize>=d.total} onClick={()=>setPage(v=>v+1)}>다음</button></div></>}

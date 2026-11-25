@@ -10,3 +10,10 @@ useEffect(()=>{if(!path){setData(null);setLoading(false);setError('');return;}le
 // A list with rows gets the spinner over it (dimmed); before the first response or with an empty list it sits where the table goes.
 const hasRows=(data:unknown)=>Array.isArray(data)?data.length>0:data&&typeof data==='object'&&Array.isArray((data as {items?:unknown}).items)?(data as {items:unknown[]}).items.length>0:data!=null;
 export function State({slow=false,error,reload,data}:{loading:boolean;slow?:boolean;error:string;reload:()=>void;data?:unknown}){return <>{error&&<div role="alert" className="error">{error} <button onClick={reload}>다시 시도</button></div>}{slow&&<div className={hasRows(data)?'loading-veil':'loading-block'} role="status" aria-label="불러오는 중"><span className="loading-spinner" aria-hidden="true"/></div>}</>;}
+
+// Older console clients still consume arrays. Opt into server totals with the same filters as the rows.
+export function useCountedList<T>(path:string|null){
+ const state=useData<T[]|{items:T[];total:number;amount?:number}>(path?path+(path.includes('?')?'&':'?')+'totals=1':null);
+ const result=state.data;
+ return {...state,data:Array.isArray(result)?result:result?.items??null,total:Array.isArray(result)?undefined:result?.total,amount:Array.isArray(result)?undefined:result?.amount};
+}

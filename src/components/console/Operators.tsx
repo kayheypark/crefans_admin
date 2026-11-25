@@ -1,7 +1,9 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {useEffect,useState} from 'react';
+import {createContext,useContext} from 'react';
 import {api} from '@/lib/console-api';
-import {useData,State} from './ConsoleData';
+import {useCountedList,useData,State} from './ConsoleData';
 import {ConsoleIcon} from './ConsoleIcon';
 import {TotpSection,type TotpStatus} from './Totp';
 import {useConfirm} from './TypedConfirm';
@@ -30,14 +32,16 @@ const actions:[string,string][]=[['view','입장(조회)'],['create','생성'],[
 export const roleLabel=(role:string)=>role==='SUPER_ADMIN'?'최고관리자':'부운영자';
 const date=(v:string|null)=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'없음';
 
+export const PermissionMenuTotals=createContext<Record<string,number>|undefined>(undefined);
 export function PermissionTable({value,onChange}:{value:Permissions;onChange?:(next:Permissions)=>void}){
+ const totals=useContext(PermissionMenuTotals);
  function toggle(menu:string,action:string,on:boolean){
   const row={...(value[menu]||{})};
   if(action==='view'&&!on){onChange?.({...value,[menu]:{}});return;}
   row[action]=on;if(on)row.view=true;
   onChange?.({...value,[menu]:row});
  }
- return <div className="table-wrap"><table className="permission-table"><thead><tr><th>메뉴</th>{actions.map(([key,label])=><th key={key}>{label}</th>)}</tr></thead><tbody>{permissionMenus.map(([menu,label,allowed])=><tr key={menu}><th scope="row">{label}</th>{actions.map(([action,actionLabel])=><td key={action}>{allowed[action]?(onChange?<label className="perm-cell" title={allowed[action]}><input type="checkbox" aria-label={`${label} ${actionLabel}`} checked={value[menu]?.[action]===true} onChange={e=>toggle(menu,action,e.target.checked)}/><span>{allowed[action]}</span></label>:<span className={value[menu]?.[action]?'perm-on':'perm-off'} title={allowed[action]}>{value[menu]?.[action]?'허용':'—'}</span>):<span className="perm-na" title="이 메뉴에는 해당 기능이 없습니다">해당 없음</span>}</td>)}</tr>)}</tbody></table></div>;
+ return <div className="table-wrap"><table className="permission-table"><thead><tr><th>메뉴</th>{actions.map(([key,label])=><th key={key}>{label}</th>)}</tr></thead><tbody><TotalRow cells={actions.map(([key])=>"설정 가능 "+totalUnit(totals?.[key],"개"))}/>{permissionMenus.map(([menu,label,allowed])=><tr key={menu}><th scope="row">{label}</th>{actions.map(([action,actionLabel])=><td key={action}>{allowed[action]?(onChange?<label className="perm-cell" title={allowed[action]}><input type="checkbox" aria-label={`${label} ${actionLabel}`} checked={value[menu]?.[action]===true} onChange={e=>toggle(menu,action,e.target.checked)}/><span>{allowed[action]}</span></label>:<span className={value[menu]?.[action]?'perm-on':'perm-off'} title={allowed[action]}>{value[menu]?.[action]?'허용':'—'}</span>):<span className="perm-na" title="이 메뉴에는 해당 기능이 없습니다">해당 없음</span>}</td>)}</tr>)}</tbody></table></div>;
 }
 
 function TemporaryPassword({email,password,onClose}:{email:string;password:string;onClose:()=>void}){
@@ -46,7 +50,7 @@ function TemporaryPassword({email,password,onClose}:{email:string;password:strin
 }
 
 export function Operators({selfId}:{selfId:string}){
- const state=useData<Operator[]>('/admin/operators'),confirmAction=useConfirm(),[creating,setCreating]=useState(false),[editing,setEditing]=useState<Operator|null>(null),[issued,setIssued]=useState<{email:string;password:string}|null>(null),[message,setMessage]=useState('');
+ const state=useCountedList<Operator>('/admin/operators'),confirmAction=useConfirm(),[creating,setCreating]=useState(false),[editing,setEditing]=useState<Operator|null>(null),[issued,setIssued]=useState<{email:string;password:string}|null>(null),[message,setMessage]=useState('');
  async function act(op:Operator,kind:'reset'|'deactivate'|'activate'){
   const ask={reset:{title:'임시 비밀번호 재발급',message:`${op.name}의 임시 비밀번호를 다시 발급할까요? 기존 로그인은 모두 종료됩니다.`,actionLabel:'재발급',danger:true},
    deactivate:{title:'운영자 비활성화',message:`${op.name}을(를) 비활성화할까요? 즉시 로그인이 종료되고 콘솔에 들어올 수 없습니다.`,actionLabel:'비활성화',danger:true},
@@ -59,7 +63,7 @@ export function Operators({selfId}:{selfId:string}){
   <section><div className="section-head"><h2>운영자</h2><button type="button" className="primary" onClick={()=>{setEditing(null);setCreating(true);}}><ConsoleIcon name="plus"/>부운영자 추가</button></div>
    <p className="muted">최고관리자는 모든 메뉴를 사용할 수 있습니다. 부운영자는 아래 권한표에서 허용한 메뉴와 기능만 사용할 수 있고, 운영자·권한 관리는 최고관리자만 할 수 있습니다.</p>
    {message&&<p role="alert" className="error">{message}</p>}<State {...state}/>
-   {state.data&&<div className="table-wrap"><table><thead><tr><th>이름</th><th>이메일</th><th>전화번호</th><th>종류</th><th>상태</th><th>마지막 로그인</th><th>관리</th></tr></thead><tbody>{state.data.map(op=><tr key={op.id}><td>{op.name}{op.id===selfId&&<small> (나)</small>}</td><td>{op.email}</td><td>{op.phone||'—'}</td><td>{roleLabel(op.role)}</td><td>{!op.isActive?'비활성':op.mustChangePassword?'비밀번호 변경 대기':'활성'}</td><td>{date(op.lastLogin)}</td><td>{op.role==='SUPER_ADMIN'||op.id===selfId?<span className="muted">—</span>:<div className="actions">{op.isActive?<><button type="button" onClick={()=>{setCreating(false);setEditing(op);}}>권한 편집</button><button type="button" onClick={()=>void act(op,'reset')}>임시 비밀번호 재발급</button><button type="button" className="danger" onClick={()=>void act(op,'deactivate')}>비활성화</button></>:<button type="button" onClick={()=>void act(op,'activate')}>다시 활성화</button>}</div>}</td></tr>)}</tbody></table></div>}
+   {state.data&&<div className="table-wrap"><table><thead><tr><th>이름</th><th>이메일</th><th>전화번호</th><th>종류</th><th>상태</th><th>마지막 로그인</th><th>관리</th></tr></thead><tbody><TotalRow count={state.total}/>{state.data.map(op=><tr key={op.id}><td>{op.name}{op.id===selfId&&<small> (나)</small>}</td><td>{op.email}</td><td>{op.phone||'—'}</td><td>{roleLabel(op.role)}</td><td>{!op.isActive?'비활성':op.mustChangePassword?'비밀번호 변경 대기':'활성'}</td><td>{date(op.lastLogin)}</td><td>{op.role==='SUPER_ADMIN'||op.id===selfId?<span className="muted">—</span>:<div className="actions">{op.isActive?<><button type="button" onClick={()=>{setCreating(false);setEditing(op);}}>권한 편집</button><button type="button" onClick={()=>void act(op,'reset')}>임시 비밀번호 재발급</button><button type="button" className="danger" onClick={()=>void act(op,'deactivate')}>비활성화</button></>:<button type="button" onClick={()=>void act(op,'activate')}>다시 활성화</button>}</div>}</td></tr>)}</tbody></table></div>}
   </section>
   {creating&&<OperatorForm onDone={r=>{setCreating(false);if(r)setIssued(r);state.reload();}}/>}
   {editing&&<OperatorForm key={editing.id} operator={editing} onDone={()=>{setEditing(null);state.reload();}}/>}

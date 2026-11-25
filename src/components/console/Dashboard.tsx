@@ -1,10 +1,11 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {useState} from 'react';
 import {LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,Legend,ResponsiveContainer} from 'recharts';
 import {useData,State} from './ConsoleData';
 type Metrics={newSubscriptions:number;paymentCount:number;gross:number;refunds:number;netSales:number;platformFees:number};
 type Point=Metrics&{date:string};
-type DashboardData={asOf:string;currentActive:number;period:{date:string;previousDate:string;days:number;from:string;to:string;partial:boolean;cutoff:string};summary:Metrics;previous:Metrics;trend:Point[]};
+type DashboardData={asOf:string;currentActive:number;period:{date:string;previousDate:string;days:number;from:string;to:string;partial:boolean;cutoff:string};trendTotal?:Metrics;summary:Metrics;previous:Metrics;trend:Point[]};
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'});
 const count=(n:number)=>n.toLocaleString('ko-KR');
 function Change({value,previous,unit}:{value:number;previous:number;unit:string}){
@@ -28,7 +29,7 @@ export function Dashboard(){
  <div className="metrics dashboard-metrics">{cards.map(([key,label,unit])=><article key={key} aria-label={label}><span>{label}</span><strong>{count(d.summary[key])}<small>{unit}</small></strong><Change value={d.summary[key]} previous={d.previous[key]} unit={unit}/><small className="previous-value">전일 {count(d.previous[key])}{unit}</small></article>)}</div>
  <div className="dashboard-charts"><Trend title="구독 추이" rows={d.trend}/><Trend title="구독 결제액 추이" rows={d.trend} money/></div>
  <p className="dashboard-basis">신규 구독은 구독별 첫 승인 1건이며, 결제 건수·총액에는 갱신과 이후 환불된 결제도 포함됩니다. 환불 차감액은 현재 원장을 원결제 승인일에 반영합니다. 테스트 결제가 포함될 수 있습니다.</p>
- <details className="dashboard-data"><summary>일별 데이터 · {d.period.from} ~ {d.period.to}</summary><div className="table-wrap"><table><caption className="sr-only">구독 및 결제 일별 추이</caption><thead><tr><th>날짜</th>{cards.map(([key,label])=><th className="number" key={key}>{label}</th>)}</tr></thead><tbody>{d.trend.map(row=><tr key={row.date}><td>{row.date}</td>{cards.map(([key,,unit])=><td className="number" key={key}>{count(row[key])}{unit}</td>)}</tr>)}</tbody></table></div></details>
+ <details className="dashboard-data"><summary>일별 데이터 · {d.period.from} ~ {d.period.to}</summary><div className="table-wrap"><table><caption className="sr-only">구독 및 결제 일별 추이</caption><thead><tr><th>날짜</th>{cards.map(([key,label])=><th className="number" key={key}>{label}</th>)}</tr></thead><tbody><TotalRow cells={cards.map(([key,,unit])=>totalUnit(d.trendTotal?.[key],unit))}/>{d.trend.map(row=><tr key={row.date}><td>{row.date}</td>{cards.map(([key,,unit])=><td className="number" key={key}>{count(row[key])}{unit}</td>)}</tr>)}</tbody></table></div></details>
  <p className="dashboard-updated">최근 갱신 {new Date(d.asOf).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 현재 구독 수는 조회 시점 기준, 해지 예약 후 잔여 기간 포함</p></>}
  </div>;
 }

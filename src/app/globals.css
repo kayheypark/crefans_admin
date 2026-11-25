@@ -562,3 +562,7 @@ button.danger{color:var(--danger)}
  .console-overview .dashboard-caption p{margin:0}
  .console-overview .dashboard-data summary{padding:14px 0}
 }
+
+.table-wrap .table-total>*{background:var(--surface-2);color:var(--text-1);font-weight:600;vertical-align:middle}
+.table-total th small{display:block;font-weight:400;color:var(--text-2)}
+.member-total{font-size:13px;font-weight:600;margin:8px 0}

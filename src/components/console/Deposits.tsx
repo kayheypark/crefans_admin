@@ -1,8 +1,9 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {useEffect,useState} from 'react';
 import {api,ApiError} from '@/lib/console-api';
 import {CASH_RECEIPT_LABELS,KIND_LABELS,kstInput,kstInputToIso,refundOverdue,timeLeft} from '@/lib/bank-transfer';
-import {useData,State} from './ConsoleData';
+import {useCountedList,useData,State} from './ConsoleData';
 import {TableContent} from './TableContent';
 import {ConfirmDialog,DialogActions,TypedConfirmDialog,useConfirm,usePrompt} from './TypedConfirm';
 import {useSnackbar} from './Snackbar';
@@ -61,7 +62,7 @@ function CompanyAccount({canUpdate}:{canUpdate:boolean}){
 }
 
 function Payments({canUpdate}:{canUpdate:boolean}){
- const [status,setStatus]=useState('awaiting'),[page,setPage]=useState(1),state=useData<{items:Payment[];total:number;page:number}>(`/admin/bank-transfer/payments?status=${status}&page=${page}`);
+ const [status,setStatus]=useState('awaiting'),[page,setPage]=useState(1),state=useData<{items:Payment[];amount:number;total:number;page:number}>(`/admin/bank-transfer/payments?status=${status}&page=${page}`);
  const now=useNow(),snackbar=useSnackbar(),[numbers,setNumbers]=useRevealed<{type:string;number:string}>(),[busy,setBusy]=useState(''),[error,setError]=useState('');
  const [confirming,setConfirming]=useState<Payment|null>(null),[cancelling,setCancelling]=useState<Payment|null>(null),[issuing,setIssuing]=useState<Payment|null>(null);
  async function reveal(p:Payment){if(busy)return;setBusy(p.id);setError('');try{const r=await api<{type:string;number:string}>(`/admin/bank-transfer/payments/${encodeURIComponent(p.id)}/cash-receipt/reveal`,{});setNumbers(n=>({...n,[p.id]:r}));}catch(e){setError(message(e,'현금영수증 번호를 불러오지 못했습니다.'));}finally{setBusy('');}}
@@ -72,7 +73,7 @@ function Payments({canUpdate}:{canUpdate:boolean}){
   <div className="filters"><label>상태<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}>{paymentStatuses.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
   {error&&<p role="alert" className="error">{error}</p>}
   <State {...state}/>
-  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='awaiting'?'입금 대기 주문이 없습니다.':'해당 상태의 주문이 없습니다.'}><div className="table-wrap"><table data-mobile-key="2" aria-label="무통장입금 주문"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">금액</th><th>입금자명</th><th>기한</th><th>상태</th><th>현금영수증</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{items.map(p=>{const left=timeLeft(p.expiresAt,now),receipt=numbers[p.id];return <tr key={p.id}>
+  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='awaiting'?'입금 대기 주문이 없습니다.':'해당 상태의 주문이 없습니다.'}><div className="table-wrap"><table data-mobile-key="2" aria-label="무통장입금 주문"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">금액</th><th>입금자명</th><th>기한</th><th>상태</th><th>현금영수증</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody><TotalRow count={state.data?.total} cells={[null,null,totalUnit(state.data?.amount,"원")]}/>{items.map(p=>{const left=timeLeft(p.expiresAt,now),receipt=numbers[p.id];return <tr key={p.id}>
    <td>{kind(p.kind)}</td><td>{p.orderId}</td><td>{p.memberId}</td><td className="number">{won(p.amount)}</td><td>{p.depositorName}</td>
    <td>{date(p.expiresAt)}{p.status==='awaiting'&&<small className={left?undefined:'deposit-overdue'}> {left||'기한 지남 · 자동 취소 대기'}</small>}</td>
    <td>{p.statusLabel}{p.status==='confirmed'&&<small> 입금 {date(p.receivedAt)}{p.depositReference&&` · ${p.depositReference}`}</small>}{p.cancelReason&&<small> {p.cancelReason}</small>}</td>
@@ -135,7 +136,7 @@ function RecordCashReceipt({payment,onClose,onDone}:{payment:Payment;onClose:()=
 }
 
 function Refunds({canUpdate}:{canUpdate:boolean}){
- const [status,setStatus]=useState('requested'),state=useData<Refund[]>(`/admin/bank-transfer/refunds?status=${status}`),now=useNow(),snackbar=useSnackbar(),askText=usePrompt();
+ const [status,setStatus]=useState('requested'),state=useCountedList<Refund>(`/admin/bank-transfer/refunds?status=${status}`),now=useNow(),snackbar=useSnackbar(),askText=usePrompt();
  const [accounts,setAccounts]=useRevealed<{bankName:string;accountNumber:string;holder:string}>(),[busy,setBusy]=useState(''),[error,setError]=useState(''),[completing,setCompleting]=useState<Refund|null>(null);
  async function reveal(r:Refund){if(busy)return;setBusy(r.id);setError('');try{const a=await api<{bankName:string;accountNumber:string;holder:string}>(`/admin/bank-transfer/refunds/${encodeURIComponent(r.id)}/account/reveal`,{});setAccounts(n=>({...n,[r.id]:a}));}catch(e){setError(message(e,'환불 계좌를 불러오지 못했습니다.'));}finally{setBusy('');}}
  async function reject(r:Refund){if(busy)return;const reason=await askText({title:'환불 반려',message:`${kind(r.kind)} · ${r.orderId} · ${won(r.amount)}\n반려하면 환불 요청이 닫히고 구매가 환불 신청 전 상태로 돌아갑니다(콩·이용권·광고상품 복원). 계좌 오류 등으로 이체할 수 없을 때만 사용하고, 구매자에게 사유를 안내하세요.`,label:'반려 사유',maxLength:200,multiline:true,actionLabel:'반려',danger:true});if(!reason)return;
@@ -146,7 +147,7 @@ function Refunds({canUpdate}:{canUpdate:boolean}){
   <div className="filters"><label>상태<select value={status} onChange={e=>setStatus(e.target.value)}>{refundStatuses.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
   {error&&<p role="alert" className="error">{error}</p>}
   <State {...state}/>
-  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='requested'?'이체할 환불이 없습니다.':'해당 상태의 환불이 없습니다.'}><div className="table-wrap"><table data-mobile-key="2" aria-label="환불 이체"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">환불액</th><th>환불 계좌</th><th>요청일</th><th>이체 기한</th><th>상태</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{items.map(r=>{const overdue=refundOverdue(r,now),a=accounts[r.id];return <tr key={r.id}>
+  {state.data&&<TableContent count={items.length} pending={state.loading||!!state.error} emptyMessage={status==='requested'?'이체할 환불이 없습니다.':'해당 상태의 환불이 없습니다.'}><div className="table-wrap"><table data-mobile-key="2" aria-label="환불 이체"><thead><tr><th>주문 종류</th><th>주문 ID</th><th>회원 ID</th><th className="number">환불액</th><th>환불 계좌</th><th>요청일</th><th>이체 기한</th><th>상태</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody><TotalRow count={state.total} cells={[null,null,totalUnit(state.amount,"원")]}/>{items.map(r=>{const overdue=refundOverdue(r,now),a=accounts[r.id];return <tr key={r.id}>
    <td>{kind(r.kind)}</td><td>{r.orderId}</td><td>{r.memberId}</td><td className="number">{won(r.amount)}</td>
    <td>{r.bankName}{a&&<div className="payout-number"><span>{a.bankName} · {a.holder}</span><code>{a.accountNumber}</code></div>}</td>
    <td>{date(r.createdAt)}</td>

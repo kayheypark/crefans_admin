@@ -3,7 +3,7 @@ const {renderToStaticMarkup}=require('react-dom/server');
 // 2026-11-21 user request: 유입 분석 (UTM visitor counts, overview.view) and 랜딩 링크 (tagged links; changes need settings.update).
 function load(path,dependencies={}){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const loaded={exports:{}};new Function('require','module','exports',code)(name=>dependencies[name]||require(name),loaded,loaded.exports);
+ const loaded={exports:{}};new Function('require','module','exports',code)(name=>(name==='./TotalRow'?load('src/components/console/TotalRow.tsx'):dependencies[name])||require(name),loaded,loaded.exports);
  return loaded.exports;
 }
 const tableContent=load('src/components/console/TableContent.tsx',{'./EmptyState':load('src/components/console/EmptyState.tsx')});

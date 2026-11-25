@@ -3,7 +3,7 @@ const {renderToStaticMarkup}=require('react-dom/server');
 // 2026-11-21 user request: AI 체험관리 shows the AI photo reviews (stars, choice, words, reward) next to the trial list.
 function load(path,dependencies={}){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const loaded={exports:{}};new Function('require','module','exports',code)(name=>dependencies[name]||(name==='@/lib/console-api'?{api:async()=>({})}:require(name)),loaded,loaded.exports);return loaded.exports;
+ const loaded={exports:{}};new Function('require','module','exports',code)(name=>(name==='./TotalRow'?load('src/components/console/TotalRow.tsx'):dependencies[name])||(name==='@/lib/console-api'?{api:async()=>({})}:require(name)),loaded,loaded.exports);return loaded.exports;
 }
 const stub=()=>null;let urls=[];
 const data={items:[{id:'1',guest:true,userId:'guest:'+'a'.repeat(40),nickname:null,rating:2,sentiment:'bad',comment:'얼굴이 달라요',rewardHearts:0,rewardTickets:0.5,createdAt:'2026-11-21T08:00:00Z'},
@@ -31,11 +31,11 @@ test('review list: average, choice counts, member nickname vs visitor id, words 
 test('trial list: search box sends q only after a search and resets to page 1',()=>{
  const deps={'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useData(url){urls.push(url);return {}},State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub}};
  urls=[];const html=renderToStaticMarkup(React.createElement(load('src/components/console/AiTrials.tsx',deps).AiTrials));
- assert.match(html,/type="search"/);assert.match(html,/PostHog 세션·방문자 번호/);assert.ok(urls.includes('/admin/ai-trials?page=1'),urls.join());
+ assert.match(html,/type="search"/);assert.match(html,/PostHog 세션·방문자 번호/);assert.ok(urls.includes('/admin/ai-trials?totals=1&page=1'),urls.join());
  const src=fs.readFileSync('src/components/console/AiTrials.tsx','utf8'),visitor='01a1fed7-cf73-70dd-a3cc-d7fa51441651';
  fs.writeFileSync('.ai-trials-search.tmp.tsx',src.replace("[search,setSearch]=useState('')",`[search,setSearch]=useState('${visitor}')`));
  try{urls=[];renderToStaticMarkup(React.createElement(load('.ai-trials-search.tmp.tsx',deps).AiTrials));}finally{fs.unlinkSync('.ai-trials-search.tmp.tsx');}
- assert.ok(urls.includes('/admin/ai-trials?page=1&q='+visitor),urls.join());
+ assert.ok(urls.includes('/admin/ai-trials?totals=1&page=1&q='+visitor),urls.join());
  assert.match(src,/const find=\(value:string\)=>\{setSearch\(value\.trim\(\)\);setPage\(1\);\};/);
 });
 // 2026-11-22 user request: per-operator stars on trials and an "only starred" filter.

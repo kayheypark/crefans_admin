@@ -1,4 +1,5 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {EmptyState} from './EmptyState';
 import {useState} from 'react';
 import {api} from '@/lib/console-api';
@@ -12,7 +13,7 @@ import {ConsoleIcon} from './ConsoleIcon';
 // invitee's first live payment, at most 10 per inviter per KST month.
 type Person={id:string;nickname:string;email:string};
 type Referral={id:string;referrer:Person;member:Person;status:string;rewardQuantity:number;source:string|null;dueAt:string|null;rewardedAt:string|null;clawedBackAt:string|null;revokeReason?:string|null;createdAt:string};
-type List={enabled:boolean;summary:Record<string,{count:number;beans:number}>;items:Referral[];total:number;page:number;pageSize:number};
+type List={rewardTotal:number;enabled:boolean;summary:Record<string,{count:number;beans:number}>;items:Referral[];total:number;page:number;pageSize:number};
 const statusNames:Record<string,string>={pending:'첫 결제 전',qualified:'확정 대기(7일)',granted:'지급 완료',clawed_back:'회수',capped:'월 상한 초과',forfeited:'소멸'};
 const sources:Record<string,string>={checkout:'멤버십',bean_charge:'콩 충전'};
 const day=(v:string|null)=>v?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)):'-';
@@ -38,7 +39,7 @@ export function Referrals({canUpdate}:{canUpdate:boolean}){
   {state.data&&<div className="metrics referral-metrics">{Object.entries(statusNames).map(([key,label])=><article key={key}><span>{label}</span><strong>{(state.data!.summary[key]?.count||0).toLocaleString('ko-KR')}<small>건</small></strong></article>)}</div>}
   <form className="filters referral-filters" onSubmit={e=>e.preventDefault()}><label>상태<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="">전체</option>{Object.entries(statusNames).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><span className="muted">총 {(state.data?.total||0).toLocaleString('ko-KR')}건</span></form>
   <State {...state}/>
-  {state.data&&(state.data.items.length?<div className="table-wrap"><table><thead><tr><th>추천인</th><th>초대받은 회원</th><th>상태</th><th>결제</th><th className="number">보상</th><th>확정 예정일</th><th>지급일</th><th>가입일</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody>{state.data.items.map(r=><tr key={r.id}><td>{person(r.referrer)}</td><td>{person(r.member)}</td><td><span className={`referral-status is-${r.status}`}>{statusNames[r.status]||r.status}</span>{r.revokeReason&&<small className="muted"><br/>운영자 사유: {r.revokeReason}</small>}</td><td>{r.source?sources[r.source]||r.source:'-'}</td><td className="number">{r.rewardQuantity?`${r.rewardQuantity}콩`:'-'}</td><td>{day(r.dueAt)}</td><td>{day(r.rewardedAt)}</td><td>{day(r.createdAt)}</td>{canUpdate&&<td>{['pending','qualified','granted'].includes(r.status)&&<button type="button" disabled={busy} onClick={()=>{setReason('');setRevoking(r);}}>{r.status==='granted'?'보상 회수':'보상 제외'}</button>}</td>}</tr>)}</tbody></table></div>:<EmptyState/>)}
+  {state.data&&(state.data.items.length?<div className="table-wrap"><table><thead><tr><th>추천인</th><th>초대받은 회원</th><th>상태</th><th>결제</th><th className="number">보상</th><th>확정 예정일</th><th>지급일</th><th>가입일</th>{canUpdate&&<th>처리</th>}</tr></thead><tbody><TotalRow count={state.data.total} cells={[null,null,null,totalUnit(state.data.rewardTotal,"콩")]}/>{state.data.items.map(r=><tr key={r.id}><td>{person(r.referrer)}</td><td>{person(r.member)}</td><td><span className={`referral-status is-${r.status}`}>{statusNames[r.status]||r.status}</span>{r.revokeReason&&<small className="muted"><br/>운영자 사유: {r.revokeReason}</small>}</td><td>{r.source?sources[r.source]||r.source:'-'}</td><td className="number">{r.rewardQuantity?`${r.rewardQuantity}콩`:'-'}</td><td>{day(r.dueAt)}</td><td>{day(r.rewardedAt)}</td><td>{day(r.createdAt)}</td>{canUpdate&&<td>{['pending','qualified','granted'].includes(r.status)&&<button type="button" disabled={busy} onClick={()=>{setReason('');setRevoking(r);}}>{r.status==='granted'?'보상 회수':'보상 제외'}</button>}</td>}</tr>)}</tbody></table></div>:<EmptyState/>)}
   {state.data&&<div className="pager"><span>총 {state.data.total.toLocaleString()}건</span><button disabled={page<=1} onClick={()=>setPage(page-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(state.data.total/state.data.pageSize))}</span><button disabled={page*state.data.pageSize>=state.data.total} onClick={()=>setPage(page+1)}>다음</button></div>}
  </section>;
 }
