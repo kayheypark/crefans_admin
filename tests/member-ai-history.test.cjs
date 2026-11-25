@@ -12,7 +12,7 @@ const detail={member:{id:'m-1',nickname:'회원',enabled:true},replays:[{session
  results:[{id:'r1',at:'2026-11-24T00:02:00Z',deleted:false,ready:true,sourceId:'u1',croppedFrom:null},{id:'r2',at:'2026-11-24T00:03:00Z',deleted:false,ready:true,sourceId:'r1',croppedFrom:'r1'}],
  generations:[{at:'2026-11-24T00:01:30Z',outcome:'failed',requestId:'q0',errorCode:'moderation_blocked',resultId:null,detail:'expired',options:null},{at:'2026-11-24T00:02:00Z',outcome:'succeeded',requestId:'q1',errorCode:null,resultId:'r1',detail:'available',options:null,prompt:'창가 포즈'}]};
 const trials={Options:()=>React.createElement('i',null,'옵션'),PhotoViewer:()=>null};
-const m=load('src/components/console/MemberAiHistory.tsx',{'./ConsoleData':{useData:()=>({data:detail}),State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials,'./MemberAiLibrary':{MemberAiLibrarySection:()=>React.createElement('section',null,'AI 사진 보관함')}});
+const m=load('src/components/console/MemberAiHistory.tsx',{'./ConsoleData':{useData:()=>({data:detail}),State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials});
 test('photos come from the member route in history order, once each, deleted ones skipped',()=>{
  assert.deepEqual(m.memberPhotos(detail).map(p=>[p.media,p.url]),[['u1','/api/v1/admin/members/m-1/ai-history/media/u1'],['r1','/api/v1/admin/members/m-1/ai-history/media/r1'],['r2','/api/v1/admin/members/m-1/ai-history/media/r2']]);
 });
@@ -35,7 +35,7 @@ test('dialog lists uploads, generations (success/failure, prompt when visible) a
 
 // 2026-11-24 user request: the member's AI photo library — kept and soft-deleted photos with category and times — from the AI photo
 // record. Server: /admin/members/{id}/ai-library (members.view, audited); photos through the same audited ai-history/media route.
-test('library: opened from the AI photo record; kept and deleted photos with category, upload/save/delete times; cleaned files not requested',()=>{
+test('library: opened from the member list; kept and deleted photos with category, upload/save/delete times; cleaned files not requested',()=>{
  const lib={member:{id:'m-1',nickname:'회원',enabled:true},limit:500,truncated:false,counts:{total:4,active:2,deleted:2},items:[
   {id:'l1',category:'mirror',title:'거울 앞',sourceVideo:'ready',status:'active',uploadedAt:'2026-11-24T00:00:00Z',savedAt:'2026-11-24T00:01:00Z',deletedAt:null,fileDeleted:false,aiGenerated:false,ready:true},
   {id:'l2',category:'outfit',title:'옛 옷',sourceVideo:'processing',status:'deleted',uploadedAt:'2026-11-23T00:00:00Z',savedAt:'2026-11-23T00:01:00Z',deletedAt:'2026-11-24T02:00:00Z',fileDeleted:false,aiGenerated:true,ready:true},
@@ -48,6 +48,8 @@ test('library: opened from the AI photo record; kept and deleted photos with cat
  assert.match(html,/전체 4개 · 유지 중 2개 · 삭제됨 2개/);assert.match(html,/거울샷 · 거울 앞/);assert.match(html,/옷 · 옛 옷 · AI 결과/);assert.match(html,/삭제됨 · 2026\. 11\. 24\./);
  assert.match(html,/src="\/api\/v1\/admin\/members\/m-1\/ai-history\/media\/l2"/,'a soft-deleted photo still opens');
  assert.doesNotMatch(html,/media\/l[34]"/,'cleaned photos and standalone videos never use the photo preview route');assert.match(html,/동영상 · 전체 영상 미리보기 재생/);assert.match(html,/원본 파일 정리됨/);assert.match(html,/분류 없음/);
- const section=renderToStaticMarkup(React.createElement(L.MemberAiLibrarySection,{memberId:'m-1'}));assert.match(section,/보관함 사진 보기/);assert.equal(paths.length,1,'the list is fetched only after the operator opens it');
- assert.match(fs.readFileSync('src/components/console/MemberAiHistory.tsx','utf8'),/<MemberAiLibrarySection memberId=\{d\.member\.id\}\/>/);
+ const section=renderToStaticMarkup(React.createElement(L.MemberAiLibraryButton,{memberId:'m-1',name:'테스트 회원'}));assert.match(section,/테스트 회원 보관함/);assert.equal(paths.length,1,'the list is fetched only after the operator opens it');
+ assert.doesNotMatch(fs.readFileSync('src/components/console/MemberAiHistory.tsx','utf8'),/MemberAiLibrary/);
+ const row=fs.readFileSync('src/components/console/Console.tsx','utf8');assert.match(row,/cell\(library,row\)[\s\S]*?cell\(history,row\)/);
+
 });
