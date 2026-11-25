@@ -38,9 +38,9 @@ export function PayoutList({canReveal}:{canReveal:boolean}){
    <div className="payout-summary" aria-label="지급 합계"><div><span className="muted">이체할 총액</span><strong>{won(d.totals.amount)}</strong></div><div><span className="muted">크리에이터</span><strong>{d.totals.creators}명</strong></div><div><span className="muted">출금 건수</span><strong>{d.totals.count}건</strong></div></div>
    {d.totals.testCount>0&&<p className="muted">테스트 환경 콩 출금 {d.totals.testCount}건은 실제로 이체하지 않으므로 합계에서 뺐습니다.</p>}
    {d.truncated&&<p role="alert" className="error">건수가 많아 일부만 표시했습니다. 처리 후 새로고침해 나머지를 확인하세요.</p>}
-   {d.creators.length?<><h3>크리에이터별 합계</h3><div className="table-wrap"><table><thead><tr><th>크리에이터</th><th>건수</th><th>이체할 금액</th></tr></thead><tbody>{d.creators.map(g=><tr key={g.creatorId}><td>{who(g)}</td><td>{g.count}건</td><td>{won(g.amount)}</td></tr>)}</tbody></table></div></>:null}
+   {d.creators.length?<><h3>크리에이터별 합계</h3><div className="table-wrap finance-table"><table><thead><tr><th>크리에이터</th><th>건수</th><th>이체할 금액</th></tr></thead><tbody>{d.creators.map(g=><tr key={g.creatorId}><td>{who(g)}</td><td>{g.count}건</td><td>{won(g.amount)}</td></tr>)}</tbody></table></div></>:null}
    <h3>출금별 상세</h3>
-   {d.items.some(isDue)?<div className="table-wrap"><table><thead><tr><th>크리에이터</th><th>종류</th><th>이체할 금액</th><th>입금 계좌</th><th>상태</th><th>신청일</th></tr></thead><tbody>{d.items.filter(isDue).map(i=>{const a=i.account,n=numbers[a.id];return <tr key={i.kind+i.id}>
+   {d.items.some(isDue)?<div className="table-wrap finance-table"><table><thead><tr><th>크리에이터</th><th>종류</th><th>이체할 금액</th><th>입금 계좌</th><th>상태</th><th>신청일</th></tr></thead><tbody>{d.items.filter(isDue).map(i=>{const a=i.account,n=numbers[a.id];return <tr key={i.kind+i.id}>
     <td>{who(i)}</td><td>{i.kind==='membership'?'멤버십':'콩'}{i.test&&<small> (테스트)</small>}</td><td>{won(i.amount)}</td>
     <td>{a.missing?<span className="error">계좌 정보 없음</span>:<>{a.bank} · {a.holder} · ****{a.lastFour}{!a.verified&&<small className="error"> 예금주 미확인</small>}{a.changed&&<small className="error"> 신청 후 계좌 변경됨</small>}
      {n?<div className="payout-number"><code>{n}</code> <button type="button" onClick={()=>copy(n,'계좌번호')}>번호 복사</button> <button type="button" onClick={()=>copy(String(i.amount),'금액')}>금액 복사</button></div>
@@ -48,7 +48,7 @@ export function PayoutList({canReveal}:{canReveal:boolean}){
     <td>{states[i.status]||i.status}{i.note&&<small> {i.note}</small>}</td><td>{day(i.createdAt)}</td></tr>;})}</tbody></table></div>:<EmptyState>이번 주에 이체할 출금이 없습니다.</EmptyState>}
    {d.items.some(i=>!isDue(i))&&<><h3>이번 주 이체 대상이 아닌 건</h3>
     <p className="muted">{d.batchCutoff&&<>이번 지급은 {day(d.batchCutoff)} 0시(한국 시간) 전 신청분입니다. </>}아래 건은 지금 이체해도 기록할 수 없으니 이체하지 마세요{d.totals.heldCount?<> (테스트 제외 {d.totals.heldCount}건, {won(d.totals.heldAmount||0)})</>:null}.</p>
-    <div className="table-wrap"><table><thead><tr><th>크리에이터</th><th>종류</th><th>금액</th><th>입금 계좌</th><th>제외 사유</th><th>신청일</th></tr></thead><tbody>{d.items.filter(i=>!isDue(i)).map(i=>{const a=i.account;return <tr key={i.kind+i.id} className="muted">
+    <div className="table-wrap finance-table"><table><thead><tr><th>크리에이터</th><th>종류</th><th>금액</th><th>입금 계좌</th><th>제외 사유</th><th>신청일</th></tr></thead><tbody>{d.items.filter(i=>!isDue(i)).map(i=>{const a=i.account;return <tr key={i.kind+i.id} className="muted">
      <td>{who(i)}</td><td>{i.kind==='membership'?'멤버십':'콩'}</td><td>{won(i.amount)}</td><td>{a.missing?'계좌 정보 없음':<>{a.bank} · {a.holder} · ****{a.lastFour}</>}</td>
      <td>{holds[i.holdReason||(i.test?'test':'next-batch')]}</td><td>{day(i.createdAt)}</td></tr>;})}</tbody></table></div></>}
   </>}
