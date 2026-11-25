@@ -3,6 +3,11 @@ import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {api,ApiError} from '@/lib/console-api';
 import {useDelayedLoading} from '@/lib/useDelayedLoading';
+export function useMobileList(){
+ const [mobile,setMobile]=useState(false);
+ useEffect(()=>{const query=window.matchMedia('(max-width: 767px)');const sync=()=>setMobile(query.matches);sync();query.addEventListener('change',sync);return()=>query.removeEventListener('change',sync);},[]);
+ return mobile;
+}
 // Loading rule: a new request keeps the previous data and error on screen; only the latest response replaces them (an older one is ignored).
 // `loading` is true while a request is in flight; `slow` turns on after one second without a response.
 export function useData<T>(path:string|null){const router=useRouter(),[data,setData]=useState<T|null>(null),[loading,setLoading]=useState(!!path),[error,setError]=useState(''),[version,setVersion]=useState(0);const reload=useCallback(()=>setVersion(n=>n+1),[]);

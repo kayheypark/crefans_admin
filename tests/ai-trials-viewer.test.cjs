@@ -29,10 +29,12 @@ test('viewer shows position, prev/next buttons and disables them at the ends; on
 // 2026-11-23 user request: the trial list shows the IP, the history lists every IP seen, and the search hint mentions IP.
 test('trial list has an IP column and the search hint names IP; history lists distinct IPs or says none',()=>{
  const row={id:'guest:'+'a'.repeat(40),startedAt:'2026-11-23T00:00:00Z',lastActivityAt:'2026-11-23T00:00:00Z',uploads:0,sampleUploads:0,generated:0,succeeded:0,failed:0,posts:0,claimed:false,entry:null};
- const list=items=>load('src/components/console/AiTrials.tsx',{'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useData(){return{data:{items,total:items.length,page:1,pageSize:30}}},State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'@/lib/console-api':{api:async()=>({})}});
+ const list=(items,mobile=false)=>load('src/components/console/AiTrials.tsx',{'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useMobileList:()=>mobile,useData(){return{data:{items,total:items.length,page:1,pageSize:30}}},State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'@/lib/console-api':{api:async()=>({})}});
  const html=renderToStaticMarkup(React.createElement(list([{...row,ip:'2001:db8::7'},{...row,id:'guest:'+'b'.repeat(40),ip:null}]).AiTrials));
  assert.match(html,/<th>유입<\/th><th>IP<\/th>/);assert.match(html,/<td class="ai-trial-ip"><code>2001:db8::7<\/code><\/td>/);assert.match(html,/<td class="ai-trial-ip">기록 없음<\/td>/);
  assert.match(html,/placeholder="[^"]*IP 주소"/);
+ const mobile=renderToStaticMarkup(React.createElement(list([{...row,ip:'2001:db8::7'}],true).AiTrials));
+ assert.match(mobile,/member-mobile-list/);assert.doesNotMatch(mobile,/<table/);assert.match(mobile,/체험 aaaaaaaa 히스토리/);assert.match(mobile,/IP 2001:db8::7/);
  const ips=renderToStaticMarkup(React.createElement(m.TrialIps,{ips:[{ip:'198.51.100.7',firstAt:'2026-11-23T00:00:00Z',lastAt:'2026-11-23T01:00:00Z',count:3},{ip:'203.0.113.9',firstAt:'2026-11-22T00:00:00Z',lastAt:'2026-11-22T00:00:00Z',count:1}]}));
  assert.match(ips,/<code>198\.51\.100\.7<\/code>.*3건.*<code>203\.0\.113\.9<\/code>.*1건/);assert.doesNotMatch(ips,/2026\. 11\. 22\. [^<]* ~ /,'one sighting shows a single time');
  assert.equal(renderToStaticMarkup(React.createElement(m.TrialIps,{ips:[]})),'기록 없음');
