@@ -634,3 +634,5 @@ button.danger{color:var(--danger)}
 .post-preview{min-height:0;overflow-y:auto;display:grid;gap:12px}
 .post-preview p{white-space:pre-wrap;overflow-wrap:anywhere}
 .post-preview img{display:block;width:100%;max-height:70dvh;object-fit:contain}
+
+.sensitive-photo-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 0;font-size:13px}.sensitive-photo-toggle input{width:16px;height:16px}
