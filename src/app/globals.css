@@ -537,3 +537,10 @@ button.danger{color:var(--danger)}
  .dialog{min-width:0;grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
  .dialog-actions{min-width:0;flex-wrap:wrap}
 }
+
+@media(max-width:767px){
+ .main :is(p.notice,p.muted,.section-desc,.dashboard-basis,.referral-intro,.filters>.muted,.landing-alert-cap .hint):not([role=alert]){
+  font-size:0.6875rem;line-height:1.5
+ }
+ .main p.notice{padding:8px 10px;margin-bottom:10px}
+}
