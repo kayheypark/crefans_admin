@@ -4,7 +4,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {renderToStaticMarkup}=require('react-dom/server');
 function load(path,dependencies={}){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const loaded={exports:{}};new Function('require','module','exports',code)(name=>dependencies[name]||require(name),loaded,loaded.exports);return loaded.exports;
+ const loaded={exports:{}};new Function('require','module','exports',code)(name=>(name==='./TotalRow'?load('src/components/console/TotalRow.tsx'):dependencies[name])||require(name),loaded,loaded.exports);return loaded.exports;
 }
 const stub=({children})=>children??null;
 const list={total:2,page:1,pageSize:30,items:[

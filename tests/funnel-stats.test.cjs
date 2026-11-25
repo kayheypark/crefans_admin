@@ -3,7 +3,7 @@ const {renderToStaticMarkup}=require('react-dom/server');
 // 2026-11-18: read-only funnel table on the dashboard (overview.view); 14 KST days × steps, totals and rate against the landing total.
 function load(path,dependencies={}){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const loaded={exports:{}};new Function('require','module','exports',code)(name=>dependencies[name]||require(name),loaded,loaded.exports);
+ const loaded={exports:{}};new Function('require','module','exports',code)(name=>(name==='./TotalRow'?load('src/components/console/TotalRow.tsx'):dependencies[name])||require(name),loaded,loaded.exports);
  return loaded.exports;
 }
 const {FunnelTable,conversion}=load('src/components/console/FunnelStats.tsx',{'./LandingAlertCap':{LandingAlertCap(){return null;}},'./ConsoleData':{useData(){},State(){return null;}},'./TableContent':load('src/components/console/TableContent.tsx',{'./EmptyState':load('src/components/console/EmptyState.tsx')})});

@@ -1,4 +1,5 @@
 'use client';
+import {TotalRow} from './TotalRow';
 import {EmptyState} from './EmptyState';
 import {useId,useLayoutEffect,useRef,useState,type FormEvent,type SetStateAction} from 'react';
 import {DndContext,KeyboardSensor,PointerSensor,closestCenter,useSensor,useSensors,type DragEndEvent,type KeyboardCoordinateGetter,type PointerSensorProps} from '@dnd-kit/core';
@@ -6,7 +7,7 @@ import {SortableContext,arrayMove,sortableKeyboardCoordinates,useSortable,vertic
 import {restrictToParentElement,restrictToVerticalAxis} from '@dnd-kit/modifiers';
 import {CSS} from '@dnd-kit/utilities';
 import {api} from '@/lib/console-api';
-import {State,useData} from './ConsoleData';
+import {State,useCountedList} from './ConsoleData';
 import {useSnackbar} from './Snackbar';
 import {ConfirmDialog,DialogActions} from './TypedConfirm';
 
@@ -54,7 +55,7 @@ function CategoryRow({category,index,count,canUpdate,dragDisabled,controlsDisabl
 }
 
 export function Categories({canCreate,canUpdate=false}:{canCreate:boolean;canUpdate?:boolean}){
- const state=useData<Category[]>('/admin/categories'),snackbar=useSnackbar();
+ const state=useCountedList<Category>('/admin/categories'),snackbar=useSnackbar();
  const dragId=useId(),[activeId,setActiveId]=useState<string|null>(null);
  const tableRef=useRef<HTMLTableElement>(null),[motionOrigins,setMotionOrigins]=useState<Map<string,number>|null>(null);
  const sensors=useSensors(useSensor(VerticalPointerSensor,{activationConstraint:{distance:{y:8}}}),useSensor(KeyboardSensor,{coordinateGetter:verticalCoordinates,scrollBehavior:'auto'}));
@@ -117,7 +118,7 @@ export function Categories({canCreate,canUpdate=false}:{canCreate:boolean;canUpd
    onDragOver:({active,over})=>over?`${categoryName(active.id)}, ${position(over.id)}번째 위치입니다.`:undefined,
    onDragEnd:({active,over})=>!over?'순서 이동을 취소했습니다.':active.id===over.id?'순서를 변경하지 않았습니다.':`${categoryName(active.id)} 순서를 ${position(over.id)}번째로 이동했습니다. 순서 저장을 눌러 반영해 주세요.`,
    onDragCancel:()=> '순서 이동을 취소했습니다.'
-  }}}><div className="table-wrap"><table data-mobile-key="3" ref={tableRef} className="category-table" aria-label="활동 분야 목록"><thead><tr><th>순서</th><th>아이콘</th><th>분야 이름</th><th>상태</th>{canUpdate&&<th>관리</th>}</tr></thead><SortableContext items={ordered.map(row=>row.id)} strategy={verticalListSortingStrategy}><tbody>{ordered.map((category,index)=><CategoryRow key={category.id} category={category} index={index} count={ordered.length} canUpdate={canUpdate} dragDisabled={dragDisabled} controlsDisabled={controlsDisabled} editDisabled={locked} motionOrigins={motionOrigins} onMove={move} onEdit={row=>{setEditing({...row});setError('');}}/>)}</tbody></SortableContext></table></div></DndContext>:<EmptyState>등록된 활동 분야가 없습니다.</EmptyState>)}
+  }}}><div className="table-wrap"><table data-mobile-key="3" ref={tableRef} className="category-table" aria-label="활동 분야 목록"><thead><tr><th>순서</th><th>아이콘</th><th>분야 이름</th><th>상태</th>{canUpdate&&<th>관리</th>}</tr></thead><SortableContext items={ordered.map(row=>row.id)} strategy={verticalListSortingStrategy}><tbody><TotalRow count={state.total}/>{ordered.map((category,index)=><CategoryRow key={category.id} category={category} index={index} count={ordered.length} canUpdate={canUpdate} dragDisabled={dragDisabled} controlsDisabled={controlsDisabled} editDisabled={locked} motionOrigins={motionOrigins} onMove={move} onEdit={row=>{setEditing({...row});setError('');}}/>)}</tbody></SortableContext></table></div></DndContext>:<EmptyState>등록된 활동 분야가 없습니다.</EmptyState>)}
   {editing&&<ConfirmDialog title="활동 분야 편집" onCancel={()=>{if(!busy){setEditing(null);setError('');}}}><form className="editor" onSubmit={save}>
    <label>분야 이름<input required maxLength={40} value={editing.name} disabled={busy} onChange={e=>setEditing({...editing,name:e.target.value})}/></label>
    <label className="check"><input type="checkbox" checked={editing.active} disabled={busy} onChange={e=>setEditing({...editing,active:e.target.checked})}/>사용 중</label>

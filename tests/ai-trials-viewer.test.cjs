@@ -3,7 +3,7 @@ const {renderToStaticMarkup}=require('react-dom/server');
 // 2026-11-21 user request: the history's full-screen photo moves to the previous/next photo by swipe, sideways scroll, ←/→ or buttons.
 function load(path,dependencies={}){
  const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const loaded={exports:{}};new Function('require','module','exports',code)(name=>dependencies[name]||require(name),loaded,loaded.exports);return loaded.exports;
+ const loaded={exports:{}};new Function('require','module','exports',code)(name=>(name==='./TotalRow'?load('src/components/console/TotalRow.tsx'):dependencies[name])||require(name),loaded,loaded.exports);return loaded.exports;
 }
 const stub=()=>null;
 const m=load('src/components/console/AiTrials.tsx',{'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useData(){return{}},State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'./TableContent':{TableContent:stub},'@/lib/console-api':{api:async()=>({})}});

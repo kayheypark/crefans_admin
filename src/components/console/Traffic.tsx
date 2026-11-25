@@ -1,4 +1,5 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {useState} from 'react';
 import {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,Legend,ResponsiveContainer} from 'recharts';
 import {useData,State} from './ConsoleData';
@@ -28,14 +29,14 @@ const empty=(v:string)=>v||<span className="muted">없음</span>;
 export function UtmTable({data}:{data:TrafficData}){
  const base=data.totals.landingViews||data.totals.recorded;
  return <div className="table-wrap"><table aria-label="UTM별 방문 수"><thead><tr><th scope="col">소스</th><th scope="col">매체</th><th scope="col">캠페인</th><th scope="col">콘텐츠</th><th className="number" scope="col">방문</th><th className="number" scope="col">비율</th></tr></thead>
-  {groupBySource(data.groups).map(s=><tbody key={s.source}><tr className="utm-subtotal"><th scope="rowgroup" colSpan={4}>{sourceLabel(s.source)} 소계</th><td className="number"><strong>{count(s.count)}</strong></td><td className="number">{share(s.count,base)}</td></tr>
+  <tbody><TotalRow cells={[null,null,null,totalUnit(data.totals.withUtm,"회"),share(data.totals.withUtm,base)]}/></tbody>{groupBySource(data.groups).map(s=><tbody key={s.source}><tr className="utm-subtotal"><th scope="rowgroup" colSpan={4}>{sourceLabel(s.source)} 소계</th><td className="number"><strong>{count(s.count)}</strong></td><td className="number">{share(s.count,base)}</td></tr>
    {s.rows.map(g=><tr key={[g.medium,g.campaign,g.content].join('|')}><td/><td>{empty(g.medium)}</td><td>{empty(g.campaign)}</td><td>{empty(g.content)}</td><td className="number">{count(g.count)}</td><td className="number">{share(g.count,base)}</td></tr>)}</tbody>)}
  </table></div>;
 }
 export function NoUtmTable({data}:{data:TrafficData}){
  const base=data.totals.landingViews||data.totals.recorded;
  return <div className="table-wrap"><table aria-label="UTM 없는 방문의 유입 호스트"><thead><tr><th scope="col">유입 호스트</th><th className="number" scope="col">방문</th><th className="number" scope="col">비율</th></tr></thead>
-  <tbody>{data.noUtm.map(h=><tr key={h.referrerHost}><td>{h.referrerHost||'직접 방문 또는 알 수 없음'}</td><td className="number">{count(h.count)}</td><td className="number">{share(h.count,base)}</td></tr>)}</tbody></table></div>;
+  <tbody><TotalRow cells={[totalUnit(data.totals.withoutUtm,"회"),share(data.totals.withoutUtm,base)]}/>{data.noUtm.map(h=><tr key={h.referrerHost}><td>{h.referrerHost||'직접 방문 또는 알 수 없음'}</td><td className="number">{count(h.count)}</td><td className="number">{share(h.count,base)}</td></tr>)}</tbody></table></div>;
 }
 export function TrafficSummary({data}:{data:TrafficData}){
  const t=data.totals,base=t.landingViews||t.recorded;

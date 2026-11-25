@@ -1,4 +1,5 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {useState} from 'react';
 import {api} from '@/lib/console-api';
 import {useData,State} from './ConsoleData';
@@ -10,7 +11,8 @@ import {useSnackbar} from './Snackbar';
 // combination over the last 14/30 days (same counts as 유입 분석). Server: crefans_server src/platform/landing-utm.ts
 // (list overview.view; create, name/memo change and archive settings.update, audit-logged).
 export type LandingLink={id:string;name:string;landingPath:string;utmSource:string;utmMedium:string;utmCampaign:string;utmContent:string;memo:string;url:string;createdBy:string|null;createdAt:string;archivedAt:string|null;visits:{last14:number;last30:number}|null};
-type LinkList={baseUrl:string;paths:string[];links:LandingLink[];notice:string};
+type LinkTotals={count:number;last14:number;last30:number};
+type LinkList={totals?:{active:LinkTotals;archived:LinkTotals};baseUrl:string;paths:string[];links:LandingLink[];notice:string};
 export const BASE_URL='https://crefans.com',UTM=/^[A-Za-z0-9_.-]{1,40}$/;
 export const PATHS:[string,string][]=[['/service/landing-ai-image-generation','AI 사진 랜딩'],['/','홈']];
 export const PRESETS:{label:string;source:string;medium:string}[]=[{label:'X 광고',source:'x',medium:'paid'},{label:'X 게시글',source:'x',medium:'organic'},{label:'당근 광고',source:'daangn',medium:'paid'},{label:'인스타그램',source:'instagram',medium:'organic'}];
@@ -36,9 +38,9 @@ function CopyButton({url}:{url:string}){
  const snackbar=useSnackbar();
  return <button type="button" onClick={()=>{void navigator.clipboard?.writeText(url).then(()=>snackbar('링크를 복사했습니다.'),()=>snackbar('복사하지 못했습니다. 링크를 직접 선택해 복사해주세요.'));}}>복사</button>;
 }
-export function LinkTable({links,canEdit,onEdit,onArchive}:{links:LandingLink[];canEdit:boolean;onEdit:(link:LandingLink)=>void;onArchive:(link:LandingLink)=>void}){
+export function LinkTable({links,canEdit,onEdit,onArchive,totals}:{totals?:LinkTotals;links:LandingLink[];canEdit:boolean;onEdit:(link:LandingLink)=>void;onArchive:(link:LandingLink)=>void}){
  return <div className="table-wrap"><table aria-label="랜딩 링크"><thead><tr><th scope="col">이름</th><th scope="col">링크</th><th className="number" scope="col">최근 14일</th><th className="number" scope="col">최근 30일</th><th scope="col">만든 날</th>{canEdit&&<th scope="col">관리</th>}</tr></thead>
-  <tbody>{links.map(l=><tr key={l.id}>
+  <tbody><TotalRow count={totals?.count} cells={[null,totalUnit(totals?.last14,"회"),totalUnit(totals?.last30,"회")]}/>{links.map(l=><tr key={l.id}>
    <td><strong>{l.name}</strong>{l.memo&&<><br/><span className="muted">{l.memo}</span></>}</td>
    <td><code className="landing-link-url">{l.url}</code><div className="actions"><CopyButton url={l.url}/></div></td>
    <td className="number">{l.visits?count(l.visits.last14):'–'}</td><td className="number">{l.visits?count(l.visits.last30):'–'}</td>
@@ -89,7 +91,7 @@ export function LandingLinks({canEdit}:{canEdit:boolean}){
    {canEdit&&<button type="button" className="primary" onClick={()=>setEditing('new')}><ConsoleIcon name="plus"/>새 링크</button>}</div>
   {!canEdit&&<p className="muted section-desc">링크를 만들거나 바꾸려면 운영 설정 수정 권한이 필요해요.</p>}
   <State {...state}/>
-  {d&&<TableContent count={links.length} pending={state.loading} emptyMessage={tab==='active'?'아직 만든 링크가 없어요.':'보관된 링크가 없어요.'}><LinkTable links={links} canEdit={canEdit} onEdit={setEditing} onArchive={l=>void archive(l)}/></TableContent>}
+  {d&&<TableContent count={links.length} pending={state.loading} emptyMessage={tab==='active'?'아직 만든 링크가 없어요.':'보관된 링크가 없어요.'}><LinkTable totals={d.totals?.[tab]} links={links} canEdit={canEdit} onEdit={setEditing} onArchive={l=>void archive(l)}/></TableContent>}
   {d&&<p className="dashboard-basis">{d.notice} 최근 14일·30일은 오늘을 포함한 한국 시간 기준이에요.</p>}
   {editing&&canEdit&&<LinkForm initial={editing==='new'?undefined:editing} onCancel={()=>setEditing(null)} onDone={m=>{setEditing(null);snackbar(m);state.reload();}}/>}
  </div>;

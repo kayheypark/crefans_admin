@@ -8,7 +8,7 @@ test('the filter adds only the utm values that were entered, URL-encoded',()=>{
  assert.equal(helpers.utmQuery({source:'',campaign:''}),'');
  assert.equal(helpers.utmQuery({source:'instagram',campaign:''}),'&utmSource=instagram');
  assert.equal(helpers.utmQuery({source:'x',campaign:'ai_photo growth'}),'&utmSource=x&utmCampaign=ai_photo%20growth');
- assert.match(source,/useData<Row>\(`\/admin\/members\?page=\$\{page\}&search=\$\{encodeURIComponent\(search\)\}\$\{type\?'&type='\+type:''\}\$\{utmQuery\(utm\)\}`\)/);
+ assert.match(source,/useData<Row>\(`\/admin\/members\?page=\$\{page\}&search=\$\{encodeURIComponent\(search\)\}\$\{type\?'&type='\+type:''\}\$\{utmQuery\(utm\)\}&totals=1`\)/);
  assert.match(source,/setSearch\(draft\);setUtm\(\{source:utmDraft\.source\.trim\(\),campaign:utmDraft\.campaign\.trim\(\)\}\);/,'applied on 검색 only');
 });
 test('inputs accept the same characters as the server (ASCII letters, digits, _ . -, up to 40)',()=>{

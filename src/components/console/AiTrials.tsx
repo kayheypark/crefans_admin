@@ -1,4 +1,5 @@
 'use client';
+import {TotalRow,totalUnit} from './TotalRow';
 import {createContext,useContext,useEffect,useRef,useState,useMemo} from 'react';
 import {ConsoleIcon} from './ConsoleIcon';
 import {useData,State} from './ConsoleData';
@@ -10,7 +11,7 @@ import {api,ApiError} from '@/lib/console-api';
 // src/platform/admin-ai-trials.ts (members.view; prompts need logs.view; every detail and photo opened is audit-logged).
 type TrialRow={/** 2026-11-22: starred by the signed-in operator. */favorite?:boolean;id:string;startedAt:string;lastActivityAt:string;uploads:number;sampleUploads:number;generated:number;succeeded:number;failed:number;posts:number;claimed:boolean;entry:string|null;/** 2026-11-23: first consent IP, else the trial's latest own IP. */ip?:string|null};
 type TrialIp={ip:string;firstAt:string;lastAt:string;count:number};
-type TrialList={items:TrialRow[];total:number;page:number;pageSize:number};
+type TrialList={sums?:Record<string,number>;items:TrialRow[];total:number;page:number;pageSize:number};
 type Photo={id:string;at:string;deleted:boolean;ready:boolean};
 export type Generation={at:string;outcome:'succeeded'|'failed';requestId:string|null;errorCode:string|null;resultId:string|null;detail:'available'|'expired';prompt?:string|null;
  options:{mode:string|null;kind:string|null;editKinds:string[]|null;targetGender:string|null;costumes:{id:string;name:string}[];backgroundId:string|null;presets:{kind:string;key:string}[];aspectRatio:string|null;generationMethod:string|null}|null};
@@ -34,7 +35,7 @@ export function AiTrials({canComment=false}:{canComment?:boolean}){
 }
 
 type ReviewRow={id:string;guest:boolean;userId:string;nickname:string|null;rating:number;sentiment:'good'|'bad'|'unsure';comment:string;rewardHearts:number;rewardTickets:number;/** 2026-11-23: true = sent with the preselected 5 stars + 좋아요 untouched; null = older rows. */defaultsKept?:boolean|null;createdAt:string};
-type ReviewList={items:ReviewRow[];total:number;page:number;pageSize:number;summary:{count:number;averageRating:number;bySentiment:Record<'good'|'bad'|'unsure',number>}};
+type ReviewList={items:ReviewRow[];total:number;page:number;pageSize:number;summary:{count:number;hearts?:number;tickets?:number;averageRating:number;bySentiment:Record<'good'|'bad'|'unsure',number>}};
 const sentimentLabel={good:'좋아요',bad:'별로예요',unsure:'잘 모르겠어요'} as const;
 export const stars=(n:number)=>'★'.repeat(n)+'☆'.repeat(5-n);
 function AiReviews(){
@@ -50,7 +51,7 @@ function AiReviews(){
   <State {...state}/>{d&&<>
    <p className="ai-reviews-summary"><strong>평균 {d.summary.count?d.summary.averageRating.toFixed(1):'-'}</strong><span className="ai-reviews-stars" aria-hidden="true">{stars(Math.round(d.summary.averageRating))}</span><span className="muted">리뷰 {d.summary.count.toLocaleString()}개 · 좋아요 {d.summary.bySentiment.good} · 별로예요 {d.summary.bySentiment.bad} · 잘 모르겠어요 {d.summary.bySentiment.unsure}</span></p>
    {d.items.length?<div className="table-wrap"><table data-mobile-key="2"><thead><tr><th>작성</th><th>작성자</th><th>별점</th><th>평가</th><th>한마디</th><th>보상</th></tr></thead>
-    <tbody>{d.items.map(r=><tr key={r.id}><td>{date(r.createdAt)}</td><td>{r.guest?<span title={r.userId}>비회원 {short(r.userId)}</span>:<span title={r.userId}>{r.nickname||'회원'}</span>}</td>
+    <tbody><TotalRow count={d.total} cells={[null,totalUnit(d.summary.averageRating,"점"),null,null,totalUnit(d.summary.hearts,"하트")+" · "+totalUnit(d.summary.tickets,"장")]}/>{d.items.map(r=><tr key={r.id}><td>{date(r.createdAt)}</td><td>{r.guest?<span title={r.userId}>비회원 {short(r.userId)}</span>:<span title={r.userId}>{r.nickname||'회원'}</span>}</td>
      <td><span className="ai-reviews-stars" aria-label={`별 ${r.rating}개`}>{stars(r.rating)}</span></td><td><span className="ai-reviews-chip" data-kind={r.sentiment}>{sentimentLabel[r.sentiment]}</span>{r.defaultsKept&&<span className="muted" title="기본 선택(별 5개·좋아요)을 바꾸지 않고 보냄"> 기본값 그대로</span>}</td>
      <td className="ai-reviews-comment">{r.comment||<span className="muted">없음</span>}</td><td>{r.guest?(r.rewardTickets?`이용권 ${r.rewardTickets}장`:'한도 초과'):(r.rewardHearts?`하트 ${r.rewardHearts}개`:'한도 초과')}</td></tr>)}</tbody></table></div>:<EmptyState>아직 리뷰가 없습니다.</EmptyState>}
    <div className="pager"><span>총 {d.total.toLocaleString()}건</span><button type="button" disabled={state.loading||page<=1} onClick={()=>setPage(v=>v-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(d.total/d.pageSize))}</span><button type="button" disabled={state.loading||page*d.pageSize>=d.total} onClick={()=>setPage(v=>v+1)}>다음</button></div></>}
@@ -68,13 +69,13 @@ function TrialsView({canComment}:{canComment:boolean}){
  const [page,setPage]=useState(1),[selected,setSelected]=useState<string|null>(null),[draft,setDraft]=useState(''),[search,setSearch]=useState(''),[starred,setStarred]=useState(false);
  // 2026-11-22 user request: find a trial by its id or a PostHog number (replay session or visitor/distinct_id) — server validates.
  // 2026-11-23 user request: also by an exact IP address (IPv4/IPv6).
- const state=useData<TrialList>(`/admin/ai-trials?${new URLSearchParams({page:String(page),...(search?{q:search}:{}),...(starred?{favorites:'1'}:{})})}`),d=state.data;
+ const state=useData<TrialList>(`/admin/ai-trials?totals=1&${new URLSearchParams({page:String(page),...(search?{q:search}:{}),...(starred?{favorites:'1'}:{})})}`),d=state.data;
  const find=(value:string)=>{setSearch(value.trim());setPage(1);};
  return <section className="ai-trials">
   <p className="notice">로그인하지 않은 방문자의 AI 사진 체험입니다. 체험을 시작한 순서로 보이며, 히스토리에서 올린 사진·생성 기록·결과 사진·게시글을 확인할 수 있습니다. 히스토리와 사진을 열면 운영 감사 기록에 남고, 유입은 체험에 동의할 때의 첫 방문 기준이며 2026-11-20 이후 체험부터 기록됩니다. 체험 자료는 원래 보관 기간(미사용 사진 7일·게시물 30일·요청 기록 30일)이 지나면 함께 사라집니다.</p>
   <form className="filters" onSubmit={e=>{e.preventDefault();find(draft);}}><label>검색<input type="search" maxLength={100} placeholder="체험 번호(guest:…), PostHog 세션·방문자 번호 또는 IP 주소" value={draft} onChange={e=>setDraft(e.target.value)}/></label><button type="submit">검색</button>{search&&<button type="button" onClick={()=>{setDraft('');find('');}}>전체 보기</button>}<button type="button" className="ai-trial-starred" aria-pressed={starred} onClick={()=>{setStarred(v=>!v);setPage(1);}}>{starred?'★ 즐겨찾기만':'☆ 즐겨찾기만'}</button></form>
   <State {...state}/>{d&&<>{d.items.length?<div className="table-wrap"><table><thead><tr><th>체험</th><th>시작</th><th>유입</th><th>IP</th><th>마지막 활동</th><th>올린 사진</th><th>생성 성공·실패</th><th>결과 사진</th><th>게시</th><th>가입 연결</th><th>관리</th></tr></thead>
-   <tbody>{d.items.map(r=><tr key={r.id}>
+   <tbody><TotalRow count={d.total} cells={[null,null,null,null,totalUnit(d.sums?.uploads,"장"),totalUnit(d.sums?.succeeded,"회")+" / "+totalUnit(d.sums?.failed,"회"),totalUnit(d.sums?.generated,"장"),totalUnit(d.sums?.posts,"건")]}/>{d.items.map(r=><tr key={r.id}>
     <td><Star id={r.id} on={!!r.favorite} onChange={state.reload}/> <strong title={r.id}>{short(r.id)}</strong></td><td>{date(r.startedAt)}</td><td className="ai-trial-entry">{r.entry||'기록 없음'}</td><td className="ai-trial-ip">{r.ip?<code>{r.ip}</code>:'기록 없음'}</td><td>{date(r.lastActivityAt)}</td>
     <td>{r.uploads}장{r.sampleUploads>0&&<small className="muted"> 샘플 {r.sampleUploads}</small>}</td>
     <td>{r.succeeded}회 · {r.failed}회</td><td>{r.generated}장</td>
