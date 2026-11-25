@@ -13,7 +13,7 @@ import {ConfirmDialog,DialogActions} from './TypedConfirm';
 
 type Category={id:string;name:string;active:boolean;sortOrder:number;iconUrl:string|null;customIcon:boolean};
 const iconSource=(url:string)=>url.replace(/^\/api\/v1\/categories\//,'/api/v1/admin/categories/');
-const previewOrder=['라이프스타일','뷰티','코스프레','피트니스','음악','여행','게임','아트','일상'];
+const previewOrder=['NSFW','라이프스타일','뷰티','코스프레','피트니스','음악','여행','게임','아트','일상'];
 const sortMotion={duration:240,easing:'cubic-bezier(0.22, 1, 0.36, 1)'};
 // Dnd-kit animates gaps during dragging; the measured FLIP below owns committed
 // reorders so buttons, drop and cancellation all start at the visible position.
@@ -99,7 +99,7 @@ export function Categories({canCreate,canUpdate=false}:{canCreate:boolean;canUpd
  const categoryName=(id:string|number)=>ordered.find(row=>row.id===id)?.name||'활동 분야';
  return <section aria-labelledby="categories-title" id="categories">
   <div className="section-head"><h2 id="categories-title">활동 분야 관리</h2><button type="button" onClick={()=>{setError('');state.reload();}} disabled={controlsDisabled}>목록 새로고침</button></div>
-  <p className="muted">저장한 순서와 아이콘은 홈·탐색·프로필에, 분야 순서는 크리에이터 등록·설정에도 반영됩니다.</p>
+  <p className="muted">저장한 순서와 아이콘은 홈·탐색·프로필에, 분야 순서는 크리에이터 등록·설정에도 반영됩니다. NSFW는 홈 피드 전용 분야입니다.</p>
   {canCreate?<form className="filters category-form" onSubmit={add} aria-label="활동 분야 추가">
    <label>분야 이름<input value={name} onChange={e=>setName(e.target.value)} maxLength={40} required disabled={locked} placeholder="예: 테스트, 일러스트" aria-describedby="category-name-help"/></label>
    <button className="primary" disabled={locked||!name.trim()}>{busy?'처리 중…':'분야 추가'}</button>
