@@ -483,3 +483,31 @@ button.danger{color:var(--danger)}
 .ai-trial-photo .ai-library-video-thumb{position:relative;display:block;overflow:hidden;cursor:pointer}
 .ai-trial-photo .ai-library-video-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:inherit}
 .ai-library-play{position:absolute;bottom:8px;left:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgb(17 24 39/.8);color:#fff;pointer-events:none}
+
+@media(max-width:767px){
+ .member-filters{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+ .member-filters>label{min-width:0}
+ .member-filters>label:nth-child(2){grid-row:1;grid-column:1}
+ .member-search,.member-filter-toggle{grid-row:1;min-height:44px}
+ .member-filters>label:not(:nth-child(2)){grid-column:1/-1}
+ .member-filters[data-expanded=false]>label:not(:nth-child(2)){display:none}
+ .member-mobile-list{list-style:none;margin:0;padding:0}
+ .member-mobile-list li{padding:8px 0;border-bottom:1px solid var(--border)}
+ .member-mobile-line{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center}
+ .member-mobile-line button{min-height:44px;font-size:14px}
+ .member-mobile-line .member-identity,.member-mobile-line .member-more{background:transparent;border:0}
+ .member-mobile-line .member-identity{display:block;min-width:0;text-align:left;padding:0 6px 0 0}
+ .member-identity strong,.member-identity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .member-identity strong{font-size:15px}.member-identity small,.member-balances{font-size:13px;color:var(--text-2)}
+ .member-balances{margin-left:44px}
+ .member-mobile-line .ai-trial-star{width:44px;height:44px}
+ .member-detail{overflow:auto;min-height:0}.member-detail>div{padding:8px 0;border-bottom:1px solid var(--border)}
+ .member-detail dt{font-size:13px;color:var(--text-2)}.member-detail dd{margin:3px 0;overflow-wrap:anywhere}
+ .finance-scroll .table-wrap tr>:first-child,.finance-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 var(--border);min-width:6em;max-width:9em;white-space:normal;overflow-wrap:anywhere}
+ .finance-scroll .table-wrap thead,.main .finance-table thead{z-index:2}
+}
+@media(max-width:767px){
+ .main{padding-inline:12px}
+ .page-head h1{font-size:18px}
+ .loading-veil~.member-mobile-list{opacity:.45;pointer-events:none}
+}

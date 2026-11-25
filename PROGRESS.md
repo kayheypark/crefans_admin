@@ -1137,3 +1137,7 @@
 
 ### 2026-11-20 17:3x 체험 히스토리 창 모바일 수정 운영 배포 (admin trial-dialog-20261120)
 - 사용자 지시 "운영에 배포해". prod 7d3e107. 점검 admin /login 200, /console/ai-trials 200, 무인증 admin/ai-trials 401, 복구본 /Users/ethan/crefans-recovery/20261120/trial-dialog-20261120-admin 검증 OK. 운영 콘솔 화면 확인은 사용자 계정 필요라 미확인.
+
+## 2026-11-25 모바일 회원 목록과 정산 표
+- 767px 이하에서 이름·식별자·AI 사진 기록을 같은 줄에, 회원 유형과 잔액을 다음 줄에 표시. 이름/더보기에서 기존 권한별 관리 작업을 제공한다. 검색 외 필터는 접을 수 있다.
+- 매출·정산 및 이체 목록 첫 열 고정. 기준 운영 81c58ae, npm run typecheck 및 npm test 68/68 통과. 운영 UI 검증은 배포 후 진행.
