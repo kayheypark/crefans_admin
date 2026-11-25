@@ -56,7 +56,7 @@ export function GuideAdvisorLogs(){
  return <section className="advisor-logs">
   <p className="notice">guide.crefans.com 과 서비스 고객센터의 AI 가이드에 들어온 질문과 답변입니다(최신순). 회원·비회원 체험 연결은 서비스 화면에서 질문한 경우에만 됩니다. 목록과 상세를 열면 운영 감사 기록에 남습니다.</p>
   <form className="filters" onSubmit={e=>{e.preventDefault();find(draft);}}>
-   <label>검색<input type="search" maxLength={100} placeholder="질문 내용, 회원 ID, 체험 번호(guest:…), PostHog 번호, 브라우저 ID" value={draft} onChange={e=>setDraft(e.target.value)}/></label>
+   <label>검색<input type="search" maxLength={100} placeholder="검색어 입력" aria-describedby="guide-search-hint" value={draft} onChange={e=>setDraft(e.target.value)}/><small className="field-hint" id="guide-search-hint">질문 내용, 회원 ID, 체험 번호(guest:…), PostHog 번호, 브라우저 ID로 검색할 수 있어요.</small></label>
    <label>출처<select value={source} onChange={e=>{setSource(e.target.value);setPage(1);}}><option value="">전체</option><option value="guide">가이드</option><option value="service">서비스</option></select></label>
    <label>결과<select value={result} onChange={e=>{setResult(e.target.value);setPage(1);}}><option value="">전체</option>{(Object.keys(RESULT_LABEL) as AdvisorResult[]).map(k=><option key={k} value={k}>{RESULT_LABEL[k]}</option>)}</select></label>
    <button type="submit">검색</button>{search&&<button type="button" onClick={()=>find('')}>전체 보기</button>}
