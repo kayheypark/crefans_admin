@@ -629,3 +629,8 @@ button.danger{color:var(--danger)}
  .member-filters .member-filter-toggle{grid-row:2;grid-column:3}
  .actions>.field-hint{flex-basis:100%}
 }
+
+.main .table-wrap .post-preview-link{padding:3px 0;white-space:normal;overflow-wrap:anywhere;text-align:left;border:0;background:none;color:var(--brand-ink)}
+.post-preview{min-height:0;overflow-y:auto;display:grid;gap:12px}
+.post-preview p{white-space:pre-wrap;overflow-wrap:anywhere}
+.post-preview img{display:block;width:100%;max-height:70dvh;object-fit:contain}
