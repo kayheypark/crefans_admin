@@ -544,3 +544,7 @@ button.danger{color:var(--danger)}
  }
  .main p.notice{padding:8px 10px;margin-bottom:10px}
 }
+
+@media(max-width:1079px){
+ .main :is(.ai-trials,.ai-reviews) .table-wrap{max-height:none}
+}
