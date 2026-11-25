@@ -28,7 +28,7 @@ test('no landing visits means no rate instead of a division by zero',()=>{
 test('the dashboard (overview view) shows it read-only from GET /admin/funnel-stats',()=>{
  const source=fs.readFileSync('src/components/console/FunnelStats.tsx','utf8'),console=fs.readFileSync('src/components/console/Console.tsx','utf8');
  assert.match(source,/useData<FunnelData>\('\/admin\/funnel-stats'\)/);assert.doesNotMatch(source,/apiClient|\.post\(|\.put\(|\.delete\(|<button|<form/);
- assert.match(console,/section==='overview'\?[^:]*<Overview\/><h2 className="operations-title">AI 사진 체험 유입 \(최근 14일\)<\/h2><FunnelStats canEditCap=\{can\(admin,'settings','update'\)\}\/>/);
+ assert.match(console,/section==='overview'\?[^:]*<Overview\/>[^:]*<h2 className="operations-title">AI 사진 체험 유입 \(최근 14일\)<\/h2><FunnelStats canEditCap=\{can\(admin,'settings','update'\)\}\/>/);
 });
 
 // 2026-11-21 user decision: the landing alert daily cap is set below the table — presets 100…1000 plus free input (settings.update).
