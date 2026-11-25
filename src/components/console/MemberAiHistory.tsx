@@ -55,5 +55,5 @@ function MemberAiContent({memberId}:{memberId:string}){
 
 export function MemberAiHistoryButton({memberId,name}:{memberId:string;name:string}){
  const [open,setOpen]=useState(false);
- return <><button type="button" onClick={()=>setOpen(true)}>AI 사진 기록</button>{open&&<ConfirmDialog title={`${name} AI 사진 기록`} onCancel={()=>setOpen(false)} className="ai-trial-dialog"><MemberAiContent memberId={memberId}/><DialogActions><button type="button" onClick={()=>setOpen(false)}>닫기</button></DialogActions></ConfirmDialog>}</>;
+ return <><button type="button" className="member-history-button" onClick={()=>setOpen(true)}>AI 사진 기록</button>{open&&<ConfirmDialog title={`${name} AI 사진 기록`} onCancel={()=>setOpen(false)} className="ai-trial-dialog"><MemberAiContent memberId={memberId}/><DialogActions><button type="button" onClick={()=>setOpen(false)}>닫기</button></DialogActions></ConfirmDialog>}</>;
 }
