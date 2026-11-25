@@ -72,7 +72,14 @@ function TrialsView({canComment}:{canComment:boolean}){
  const state=useData<TrialList>(`/admin/ai-trials?totals=1&${new URLSearchParams({page:String(page),...(search?{q:search}:{}),...(starred?{favorites:'1'}:{})})}`),d=state.data;
  const find=(value:string)=>{setSearch(value.trim());setPage(1);};
  return <section className="ai-trials">
-  <p className="notice">로그인하지 않은 방문자의 AI 사진 체험입니다. 체험을 시작한 순서로 보이며, 히스토리에서 올린 사진·생성 기록·결과 사진·게시글을 확인할 수 있습니다. 히스토리와 사진을 열면 운영 감사 기록에 남고, 유입은 체험에 동의할 때의 첫 방문 기준이며 2026-11-20 이후 체험부터 기록됩니다. 체험 자료는 원래 보관 기간(미사용 사진 7일·게시물 30일·요청 기록 30일)이 지나면 함께 사라집니다.</p>
+  <div className="notice">
+   <p>비회원 AI 사진 체험을 최근 시작한 순서로 표시합니다. 히스토리에서 업로드 사진, 생성 결과, 게시글을 확인할 수 있습니다. 히스토리와 사진 열람은 감사 기록에 남습니다. 유입 경로는 체험 동의 시 기록한 첫 방문 정보입니다.</p>
+   <ul>
+    <li><strong>사진</strong> — 비회원 소유의 업로드·결과 사진은 생성 후 10년이 지나야 미사용 파일 정리 대상이 됩니다. 파일 삭제가 활성화된 경우에만 실제로 삭제합니다. 운영자 한 명이라도 해당 체험을 즐겨찾기한 동안에는 회원 계정으로 연결된 뒤에도 해당 파일을 자동 정리에서 제외합니다.</li>
+    <li><strong>게시글</strong> — 회원 계정에 연결되지 않은 게시글은 작성 후 10년이 지나면 삭제 상태로 표시합니다. 이때 사진 파일을 함께 삭제하지는 않습니다.</li>
+    <li><strong>생성 요청 상세</strong> — 새로 저장하는 프롬프트·옵션의 만료일은 저장일로부터 10년입니다. 각 기록은 자체 만료일이 지나면 조회할 수 없으며 정리 작업에서 삭제됩니다.</li>
+   </ul>
+  </div>
   <form className="filters" onSubmit={e=>{e.preventDefault();find(draft);}}><label>검색<input type="search" maxLength={100} placeholder="체험 번호 또는 IP 주소" aria-describedby="trial-search-hint" value={draft} onChange={e=>setDraft(e.target.value)}/><small className="field-hint" id="trial-search-hint">체험 번호(guest:…), PostHog 세션·방문자 번호 또는 IP 주소로 검색할 수 있어요.</small></label><button type="submit">검색</button>{search&&<button type="button" onClick={()=>{setDraft('');find('');}}>전체 보기</button>}<button type="button" className="ai-trial-starred" aria-pressed={starred} onClick={()=>{setStarred(v=>!v);setPage(1);}}>{starred?'★ 즐겨찾기만':'☆ 즐겨찾기만'}</button></form>
   <State {...state}/>{d&&<>{d.items.length?<div className="table-wrap"><table><thead><tr><th>체험</th><th>시작</th><th>유입</th><th>IP</th><th>마지막 활동</th><th>올린 사진</th><th>생성 성공·실패</th><th>결과 사진</th><th>게시</th><th>가입 연결</th><th>관리</th></tr></thead>
    <tbody><TotalRow count={d.total} cells={[null,null,null,null,totalUnit(d.sums?.uploads,"장"),totalUnit(d.sums?.succeeded,"회")+" / "+totalUnit(d.sums?.failed,"회"),totalUnit(d.sums?.generated,"장"),totalUnit(d.sums?.posts,"건")]}/>{d.items.map(r=><tr key={r.id}>
@@ -129,7 +136,7 @@ export function PhotoViewer({photos,index,onIndex,onClose}:{photos:Viewer[];inde
 }
 
 export function Options({g}:{g:Generation}){
- const o=g.options;if(!o)return <span className="muted">요청 기록 보관 기간(30일)이 지나 옵션을 볼 수 없습니다.</span>;
+ const o=g.options;if(!o)return <span className="muted">이 요청에서 확인할 수 있는 옵션 기록이 없습니다.</span>;
  const items:[string,string][]=[];
  if(o.costumes.length)items.push(['의상',o.costumes.map(c=>c.name).join(', ')]);
  if(o.backgroundId)items.push(['배경 ID',o.backgroundId]);
