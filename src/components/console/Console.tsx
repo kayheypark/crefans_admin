@@ -164,7 +164,9 @@ function PostPreview({post,close,canEdit}:{post:Row;close:()=>void;canEdit:boole
 }
 function PostPreviewImage({path,index,canEdit,initialSensitive}:{path:string;index:number;canEdit:boolean;initialSensitive:boolean}){
  const [failed,setFailed]=useState(false),[sensitive,setSensitive]=useState(initialSensitive),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const confirmAction=useConfirm();
  async function change(){
+  if(!sensitive&&!await confirmAction({title:'민감 사진으로 설정할까요?',message:'이 사진은 사용자가 ‘사진 보기’를 누를 때까지 흐리게 표시됩니다.',actionLabel:'민감 사진으로 설정'}))return;
   setBusy(true);setError('');
   try{const saved=await api<{sensitive:boolean}>(path+'/sensitivity',{sensitive:!sensitive},'PUT');setSensitive(saved.sensitive);}
   catch(e){setError(e instanceof Error?e.message:'설정을 저장하지 못했습니다.');}
