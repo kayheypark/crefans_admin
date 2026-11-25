@@ -2,7 +2,7 @@
 import {TotalRow,totalUnit} from './TotalRow';
 import {createContext,useContext,useEffect,useRef,useState,useMemo} from 'react';
 import {ConsoleIcon} from './ConsoleIcon';
-import {useData,State} from './ConsoleData';
+import {useData,State,useMobileList} from './ConsoleData';
 import {ConfirmDialog,DialogActions,useConfirm} from './TypedConfirm';
 import {EmptyState} from './EmptyState';
 import {api,ApiError} from '@/lib/console-api';
@@ -65,7 +65,26 @@ function Star({id,on,onChange}:{id:string;on:boolean;onChange:()=>void}){
   onClick={async()=>{setBusy(true);try{await api(`/admin/ai-trials/${encodeURIComponent(id)}/favorite`,{favorite:!on});onChange();}catch{}finally{setBusy(false);}}}>{on?'★':'☆'}</button>;
 }
 
+function TrialMobileList({data,onOpen,onFavorite}:{data:TrialList;onOpen:(id:string)=>void;onFavorite:()=>void}){
+ const {sums}=data;
+ return <><p className="member-total">전체 합계 {totalUnit(data.total,'건')} · 업로드 {totalUnit(sums?.uploads,'장')} · 성공 {totalUnit(sums?.succeeded,'회')} · 실패 {totalUnit(sums?.failed,'회')} · 결과 {totalUnit(sums?.generated,'장')} · 게시 {totalUnit(sums?.posts,'건')}</p>
+  <ul className="member-mobile-list trial-mobile-list">{data.items.map(r=><li key={r.id}>
+   <div className="member-mobile-line">
+    <Star id={r.id} on={!!r.favorite} onChange={onFavorite}/>
+    <div className="member-identity"><strong title={r.id}>체험 {short(r.id)}</strong><small>{date(r.startedAt)} 시작</small></div>
+    <button type="button" className="member-history-button" aria-label={`체험 ${short(r.id)} 히스토리`} onClick={()=>onOpen(r.id)}>히스토리</button>
+   </div>
+   <div className="member-balances">
+    <div>업로드 {r.uploads}장{r.sampleUploads>0&&` (샘플 ${r.sampleUploads}장)`} · 생성 성공 {r.succeeded}회 · 실패 {r.failed}회</div>
+    <div>결과 {r.generated}장 · 게시 {r.posts}건 · {r.claimed?'회원 연결됨':'회원 미연결'}</div>
+    <div>유입 {r.entry||'기록 없음'} · IP {r.ip||'기록 없음'}</div>
+    <div>마지막 활동 {date(r.lastActivityAt)}</div>
+   </div>
+  </li>)}</ul></>;
+}
+
 function TrialsView({canComment}:{canComment:boolean}){
+ const mobile=useMobileList();
  const [page,setPage]=useState(1),[selected,setSelected]=useState<string|null>(null),[draft,setDraft]=useState(''),[search,setSearch]=useState(''),[starred,setStarred]=useState(false);
  // 2026-11-22 user request: find a trial by its id or a PostHog number (replay session or visitor/distinct_id) — server validates.
  // 2026-11-23 user request: also by an exact IP address (IPv4/IPv6).
@@ -81,7 +100,7 @@ function TrialsView({canComment}:{canComment:boolean}){
    </ul>
   </div>
   <form className="filters" onSubmit={e=>{e.preventDefault();find(draft);}}><label>검색<input type="search" maxLength={100} placeholder="체험 번호 또는 IP 주소" aria-describedby="trial-search-hint" value={draft} onChange={e=>setDraft(e.target.value)}/><small className="field-hint" id="trial-search-hint">체험 번호(guest:…), PostHog 세션·방문자 번호 또는 IP 주소로 검색할 수 있어요.</small></label><button type="submit">검색</button>{search&&<button type="button" onClick={()=>{setDraft('');find('');}}>전체 보기</button>}<button type="button" className="ai-trial-starred" aria-pressed={starred} onClick={()=>{setStarred(v=>!v);setPage(1);}}>{starred?'★ 즐겨찾기만':'☆ 즐겨찾기만'}</button></form>
-  <State {...state}/>{d&&<>{d.items.length?<div className="table-wrap"><table><thead><tr><th>체험</th><th>시작</th><th>유입</th><th>IP</th><th>마지막 활동</th><th>올린 사진</th><th>생성 성공·실패</th><th>결과 사진</th><th>게시</th><th>가입 연결</th><th>관리</th></tr></thead>
+  <State {...state}/>{d&&<>{d.items.length?mobile?<TrialMobileList data={d} onOpen={setSelected} onFavorite={state.reload}/>:<div className="table-wrap"><table><thead><tr><th>체험</th><th>시작</th><th>유입</th><th>IP</th><th>마지막 활동</th><th>올린 사진</th><th>생성 성공·실패</th><th>결과 사진</th><th>게시</th><th>가입 연결</th><th>관리</th></tr></thead>
    <tbody><TotalRow count={d.total} cells={[null,null,null,null,totalUnit(d.sums?.uploads,"장"),totalUnit(d.sums?.succeeded,"회")+" / "+totalUnit(d.sums?.failed,"회"),totalUnit(d.sums?.generated,"장"),totalUnit(d.sums?.posts,"건")]}/>{d.items.map(r=><tr key={r.id}>
     <td><Star id={r.id} on={!!r.favorite} onChange={state.reload}/> <strong title={r.id}>{short(r.id)}</strong></td><td>{date(r.startedAt)}</td><td className="ai-trial-entry">{r.entry||'기록 없음'}</td><td className="ai-trial-ip">{r.ip?<code>{r.ip}</code>:'기록 없음'}</td><td>{date(r.lastActivityAt)}</td>
     <td>{r.uploads}장{r.sampleUploads>0&&<small className="muted"> 샘플 {r.sampleUploads}</small>}</td>
