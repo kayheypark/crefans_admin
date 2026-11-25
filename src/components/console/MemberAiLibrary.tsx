@@ -1,6 +1,6 @@
 'use client';
 // 회원 AI 사진 보관함(2026-11-24 사용자 요청): 회원이 '내 보관함'에 넣은 사진 전체 — 유지 중인 것과 회원이 지운 것('삭제됨', 소프트 삭제라
-// 원본이 남음) — 을 분류·이름·업로드/보관/삭제 시각과 함께. 'AI 사진 기록' 대화상자에서 열며, 서버 /api/v1/admin/members/{id}/ai-library
+// 원본이 남음) — 을 분류·이름·업로드/보관/삭제 시각과 함께. 회원 리스트에서 열며, 서버 /api/v1/admin/members/{id}/ai-library
 // (members.view, 열람마다 admin.member_ai_library_viewed), 사진은 AI 사진 기록과 같은 .../ai-history/media/{mediaId}(열람마다 감사 기록).
 import {useMemo,useState} from 'react';
 import {useData,State} from './ConsoleData';
@@ -64,8 +64,11 @@ export function MemberAiLibraryContent({memberId}:{memberId:string}){
  </div>;
 }
 
-/** Opened on demand inside the AI photo record so the list is fetched (and audit-logged) only when an operator asks for it. */
-export function MemberAiLibrarySection({memberId}:{memberId:string}){
+export function MemberAiLibraryButton({memberId,name}:{memberId:string;name:string}){
  const [open,setOpen]=useState(false);
- return <section className="ai-library-section"><h3>AI 사진 보관함</h3>{open?<MemberAiLibraryContent memberId={memberId}/>:<button type="button" onClick={()=>setOpen(true)}>보관함 사진 보기</button>}</section>;
+ return <><button type="button" className="member-history-button" aria-label={name+' 보관함'} onClick={()=>setOpen(true)}>보관함</button>
+  {open&&<ConfirmDialog title={name+' 보관함'} onCancel={()=>setOpen(false)} className="ai-trial-dialog">
+   <MemberAiLibraryContent memberId={memberId}/>
+   <DialogActions><button type="button" onClick={()=>setOpen(false)}>닫기</button></DialogActions>
+  </ConfirmDialog>}</>;
 }

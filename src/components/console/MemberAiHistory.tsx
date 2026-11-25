@@ -7,7 +7,6 @@ import {useData,State} from './ConsoleData';
 import {ConfirmDialog,DialogActions} from './TypedConfirm';
 import {EmptyState} from './EmptyState';
 import {Options,PhotoViewer,type Generation} from './AiTrials';
-import {MemberAiLibrarySection} from './MemberAiLibrary';
 
 type Photo={id:string;at:string;deleted:boolean;ready:boolean};
 export type MemberAiHistory={member:{id:string;nickname:string|null;enabled:boolean};promptVisible:boolean;limit:number;truncated:{uploads:boolean;results:boolean;generations:boolean};
@@ -48,7 +47,6 @@ function MemberAiContent({memberId}:{memberId:string}){
    {g.resultId&&<div className="ai-trial-photos">{thumb(g.resultId,'생성 결과')}</div>}
   </li>)}</ol>:<EmptyState>생성 기록이 없습니다.</EmptyState>}
   {extra.length>0&&<><h3>그 밖의 결과 사진 {extra.length}장</h3>{cut(d.truncated.results)}<p className="muted">자르기 결과이거나 요청 기록이 남지 않은 생성 결과입니다.</p><div className="ai-trial-photos">{extra.map(r=>thumb(r.id,`${r.croppedFrom?'자른 사진':'생성 결과'} · ${date(r.at)}`))}</div></>}
-  <MemberAiLibrarySection memberId={d.member.id}/>
   {viewer!==null&&<PhotoViewer photos={photos} index={viewer} onIndex={setViewer} onClose={()=>setViewer(null)}/>}
  </div>;
 }
