@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 function load(path,deps={}){const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;const m={exports:{}};new Function('require','module','exports',code)(n=>deps[n]||require(n),m,m.exports);return m.exports;}
-const stub=()=>null,m=load('src/components/console/AiPresets.tsx',{'./EmptyState':{EmptyState:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./Snackbar':{useSnackbar:()=>()=>{}}});
+const stub=()=>null,m=load('src/components/console/AiPresets.tsx',{'@/lib/console-api':{api:()=>{}},'./EmptyState':{EmptyState:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./Snackbar':{useSnackbar:()=>()=>{}}});
 // 2026-11-21: console preset screen reads the service catalog; costumes show whether the Coupang link is connected.
 test('console host picks the matching service site',()=>{
  assert.equal(m.frontOrigin('admin.crefans.com'),'https://crefans.com');assert.equal(m.frontOrigin('admin-dev.crefans.com'),'https://www-dev.crefans.com');assert.equal(m.frontOrigin('127.0.0.1'),'http://127.0.0.1:3000');
