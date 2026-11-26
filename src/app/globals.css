@@ -639,3 +639,10 @@ button.danger{color:var(--danger)}
 .post-preview img{display:block;width:100%;max-height:70dvh;object-fit:contain}
 
 .sensitive-photo-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 0;font-size:13px}.sensitive-photo-toggle input{width:16px;height:16px}
+
+@media(max-width:767px){
+ .dialog.trial-session-dialog{position:fixed;inset:0;width:100%;height:100dvh;max-height:none;border:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .trial-session-dialog>.log-detail-close{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ .trial-swipe-body{min-height:0;flex:1;overflow-y:auto;overscroll-behavior-y:contain}
+ .trial-swipe-body>.ai-trial-detail{overflow:visible}
+}
