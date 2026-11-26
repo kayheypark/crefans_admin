@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
+import {api} from '@/lib/console-api';
 import {EmptyState} from './EmptyState';
 import {ConfirmDialog,DialogActions} from './TypedConfirm';
 import {useSnackbar} from './Snackbar';
@@ -7,7 +8,7 @@ import {useSnackbar} from './Snackbar';
 // 2026-11-21 user request: see every AI photo preset by category — image, label, prompt — and, for costumes, whether the
 // Coupang Partners link is connected. The catalog is code in crefans_front, served as JSON at /api/ai-photo-catalog.
 // Read-only: changing a preset is a code change in crefans_front (lib/crefans/ai-photo-*.ts).
-export type CatalogItem={id:string;category:string;title:string;detail?:string;prompt:string;image:string;shopUrl?:string|null};
+export type CatalogItem={id:string;category:string;accessPrompt?:string;referenceId?:string;title:string;detail?:string;prompt:string;image:string;shopUrl?:string|null};
 export type CatalogGroup={key:string;label:string;categories:{value:string;label:string}[];items:CatalogItem[]};
 type LinkFilter='all'|'linked'|'unlinked';
 
@@ -24,7 +25,7 @@ export function filterItems(group:CatalogGroup|undefined,category:string,query:s
   &&(group.key!=='costume'||link==='all'||(link==='linked')===!!it.shopUrl));
 }
 
-export function AiPresets(){
+export function AiPresets({canEdit=false}:{canEdit?:boolean}={}){
  const [groups,setGroups]=useState<CatalogGroup[]|null>(null),[error,setError]=useState(''),[origin,setOrigin]=useState('');
  const [groupKey,setGroupKey]=useState('costume'),[category,setCategory]=useState('all'),[query,setQuery]=useState(''),[link,setLink]=useState<LinkFilter>('all');
  const [open,setOpen]=useState<CatalogItem|null>(null);
@@ -34,7 +35,7 @@ export function AiPresets(){
  const linked=group?.key==='costume'?group.items.filter(it=>it.shopUrl).length:0;
  const catLabel=(v:string)=>group?.categories.find(c=>c.value===v)?.label||'';
  return <section className="ai-presets">
-  <div className="section-head"><h2>AI 사진 프리셋</h2>{groups&&<span className="muted">총 {groups.reduce((n,g)=>n+g.items.length,0).toLocaleString('ko-KR')}개 · 보기 전용(수정은 서비스 코드 변경)</span>}</div>
+  <div className="section-head"><h2>AI 사진 프리셋</h2>{groups&&<span className="muted">총 {groups.reduce((n,g)=>n+g.items.length,0).toLocaleString('ko-KR')}개</span>}</div>
   {error&&<p className="error" role="alert">{error}</p>}
   {!groups&&!error&&<p className="muted" aria-live="polite">불러오는 중…</p>}
   {groups&&<>
@@ -54,17 +55,34 @@ export function AiPresets(){
     {group?.key==='costume'&&<span className="ai-presets-badge" data-on={!!it.shopUrl}>{it.shopUrl?'쿠팡 연결됨':'미연결'}</span>}
    </button></li>)}</ul>:<EmptyState/>}
   </>}
-  {open&&<PresetDialog item={open} origin={origin} category={catLabel(open.category)} costume={groupKey==='costume'} onClose={()=>setOpen(null)}/>}
+  {open&&<PresetDialog key={groupKey+open.id} groupKey={groupKey} canEdit={canEdit} item={open} origin={origin} category={catLabel(open.category)} costume={groupKey==='costume'} onClose={()=>setOpen(null)}/>}
  </section>;
 }
 
-function PresetDialog({item,origin,category,costume,onClose}:{item:CatalogItem;origin:string;category:string;costume:boolean;onClose:()=>void}){
+function PresetDialog({item,groupKey,canEdit,origin,category,costume,onClose}:{groupKey:string;canEdit:boolean;item:CatalogItem;origin:string;category:string;costume:boolean;onClose:()=>void}){
  const snackbar=useSnackbar();
+ const [checked,setChecked]=useState<boolean|null>(null),[saving,setSaving]=useState(false),[error,setError]=useState('');
+ const kind=costume?'outfit':groupKey,prompt=item.accessPrompt||item.prompt;
+ useEffect(()=>{
+  let active=true;
+  api<{kind:string;prompt:string}[]>('/admin/preset-access').then(rules=>{
+   if(active)setChecked(rules.some(rule=>rule.kind===kind&&rule.prompt===prompt));
+  }).catch(()=>{if(active)setError('사용 설정을 불러오지 못했습니다.');});
+  return ()=>{active=false;};
+ },[kind,prompt]);
+ async function save(memberOnly:boolean){
+  setSaving(true);setError('');
+  try{await api('/admin/preset-access',{kind,prompt,referenceId:item.referenceId,memberOnly},'PUT');setChecked(memberOnly);snackbar('프리셋 사용 설정을 저장했습니다.');}
+  catch(e){setError(e instanceof Error?e.message:'저장하지 못했습니다.');}
+  finally{setSaving(false);}
+ }
  const copy=(text:string,label:string)=>{navigator.clipboard?.writeText(text).then(()=>snackbar(`${label} 복사했습니다.`),()=>snackbar('복사하지 못했습니다.'));};
  return <ConfirmDialog title={item.title} onCancel={onClose} className="ai-presets-dialog">
   <div className="ai-presets-detail">
    {/* eslint-disable-next-line @next/next/no-img-element -- public service image on another origin */}
    <img src={origin+item.image} alt={item.title}/>
+   <label><input type="checkbox" checked={checked===true} disabled={!canEdit||checked===null||saving} onChange={e=>void save(e.target.checked)}/> 회원만 사용 가능</label>
+   {error&&<p role="alert">{error}</p>}
    <dl>
     <dt>분류</dt><dd>{category||'없음'}{item.detail?` · ${item.detail}`:''}</dd>
     <dt>ID</dt><dd><code>{item.id}</code></dd>
