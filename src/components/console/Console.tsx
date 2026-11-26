@@ -121,6 +121,7 @@ function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<
  const cell=(column:Column,row:Row)=>column.render?column.render(row):String(row[column.key]??'없음');
  const favorite=columns.find(column=>column.key==='media_favorite')!;
  const library=columns.find(column=>column.key==='aiLibrary')!;
+ const phone=columns.find(column=>column.key==='phone')!;
  const history=columns.find(column=>column.key==='aiHistory')!;
  return <><p className="member-total">전체 합계 {totalUnit(count,"명")} · {sums?.spendableBeans} · {sums?.aiCredits}</p><ul className="member-mobile-list">{rows.map(row=>{
   const name=row.creator?.display_name||row.nickname;
@@ -133,7 +134,7 @@ function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<
     {cell(history,row)}
     <button className="member-more" aria-label={name+' 관리'} onClick={()=>setDetail(row.id)}>⋯</button>
    </div>
-   <div className="member-balances member-signup-info"><span>이름 {row.name||'미등록'}</span><span>로그인 이메일 {row.withdrawn_at&&row.released_email?row.released_email:row.email}</span></div>
+   <div className="member-balances member-signup-info"><span>이름 {row.name||'미등록'}</span><span>로그인 이메일 {row.withdrawn_at&&row.released_email?row.released_email:row.email}</span><div className="actions">휴대폰 {cell(phone,row)}</div></div>
    <div className="member-balances">{row.creator?'크리에이터':'일반회원'} · 콩 {row.spendableBeans?.toLocaleString('ko-KR')??'–'} · 이용권 {row.aiPhotoBalance?.remaining??'–'}장</div>
   </li>;
  })}</ul>{selected&&<ConfirmDialog title={(selected.creator?.display_name||selected.nickname)+' 회원 관리'} onCancel={()=>setDetail(null)}>
