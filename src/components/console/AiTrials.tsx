@@ -83,12 +83,45 @@ function TrialMobileList({data,onOpen,onFavorite}:{data:TrialList;onOpen:(id:str
   </li>)}</ul></>;
 }
 
+function TrialSwipeBody({children,onMove}:{children:React.ReactNode;onMove:(step:1|-1)=>void}){
+ const start=useRef<{x:number;y:number;top:boolean;bottom:boolean}|null>(null);
+ return <div className="trial-swipe-body" onTouchStart={e=>{
+  start.current=null;
+  if(e.touches.length!==1||(e.target as Element).closest('input,textarea,select,video,[role="dialog"].ai-trial-viewer')||!e.currentTarget.contains(e.target as Node))return;
+  const el=e.currentTarget,t=e.touches[0];
+  start.current={x:t.clientX,y:t.clientY,top:el.scrollTop<=1,bottom:el.scrollTop+el.clientHeight>=el.scrollHeight-1};
+ }} onTouchCancel={()=>{start.current=null;}} onTouchEnd={e=>{
+  const from=start.current;start.current=null;
+  if(!from||e.touches.length||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-from.x,dy=e.changedTouches[0].clientY-from.y;
+  if(Math.abs(dy)<64||Math.abs(dy)<Math.abs(dx)*1.5)return;
+  if(dy<0&&from.bottom)onMove(1);
+  if(dy>0&&from.top)onMove(-1);
+ }}>{children}</div>;
+}
+
 function TrialsView({canComment}:{canComment:boolean}){
  const mobile=useMobileList();
  const [page,setPage]=useState(1),[selected,setSelected]=useState<string|null>(null),[draft,setDraft]=useState(''),[search,setSearch]=useState(''),[starred,setStarred]=useState(false);
  // 2026-11-22 user request: find a trial by its id or a PostHog number (replay session or visitor/distinct_id) — server validates.
  // 2026-11-23 user request: also by an exact IP address (IPv4/IPv6).
  const state=useData<TrialList>(`/admin/ai-trials?totals=1&${new URLSearchParams({page:String(page),...(search?{q:search}:{}),...(starred?{favorites:'1'}:{})})}`),d=state.data;
+ const [pending,setPending]=useState<{page:number;step:1|-1}|null>(null);
+ const index=d?.items.findIndex(row=>row.id===selected)??-1;
+ const canMove=(step:1|-1)=>!!d&&index>=0&&!pending&&!state.loading&&
+  (step===1?index<d.items.length-1||page*d.pageSize<d.total:index>0||page>1);
+ function move(step:1|-1){
+  if(!d||!canMove(step))return;
+  const neighbor=d.items[index+step];
+  if(neighbor){setSelected(neighbor.id);return;}
+  setPending({page:page+step,step});setPage(page+step);
+ }
+ useEffect(()=>{
+  if(!pending||d?.page!==pending.page)return;
+  const row=pending.step===1?d.items[0]:d.items[d.items.length-1];
+  setSelected(row?.id??null);setPending(null);
+ },[d,pending]);
+ function closeHistory(){setPending(null);setSelected(null);state.reload();}
  const find=(value:string)=>{setSearch(value.trim());setPage(1);};
  return <section className="ai-trials">
   <div className="notice">
@@ -108,7 +141,14 @@ function TrialsView({canComment}:{canComment:boolean}){
     <td>{r.posts>0?`${r.posts}건`:'미게시'}</td><td>{r.claimed?'연결됨':'없음'}</td>
     <td><div className="actions"><button type="button" onClick={()=>setSelected(r.id)}>히스토리</button></div></td></tr>)}</tbody></table></div>:<EmptyState>{starred?'즐겨찾기한 체험이 없습니다.':search?'검색한 번호·IP의 체험이 없습니다.':'아직 체험 기록이 없습니다.'}</EmptyState>}
    <div className="pager"><span>총 {d.total.toLocaleString()}건</span><button type="button" disabled={state.loading||page<=1} onClick={()=>setPage(v=>v-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(d.total/d.pageSize))}</span><button type="button" disabled={state.loading||page*d.pageSize>=d.total} onClick={()=>setPage(v=>v+1)}>다음</button></div></>}
-  {selected&&<ConfirmDialog title={`체험 ${short(selected)} 히스토리`} onCancel={()=>{setSelected(null);state.reload();}} className="ai-trial-dialog"><button type="button" className="log-detail-close" aria-label="체험 히스토리 닫기" onClick={()=>{setSelected(null);state.reload();}}><ConsoleIcon name="close"/></button><TrialContent id={selected} canComment={canComment}/><DialogActions><button type="button" onClick={()=>setSelected(null)}>닫기</button></DialogActions></ConfirmDialog>}
+  {selected&&<ConfirmDialog title={`체험 ${short(selected)} 히스토리`} onCancel={closeHistory} className="ai-trial-dialog trial-session-dialog">
+   <button type="button" className="log-detail-close" aria-label="체험 히스토리 닫기" onClick={closeHistory}><ConsoleIcon name="close"/></button>
+   {mobile?<TrialSwipeBody key={selected} onMove={move}><TrialContent id={selected} canComment={canComment}/></TrialSwipeBody>:<TrialContent key={selected} id={selected} canComment={canComment}/>}
+   <DialogActions>{mobile&&<>{pending&&state.error&&<button type="button" onClick={state.reload}>다시 시도</button>}
+    <button type="button" disabled={!canMove(-1)} onClick={()=>move(-1)}>이전 체험</button>
+    <button type="button" disabled={!canMove(1)} onClick={()=>move(1)}>다음 체험</button></>}
+    <button type="button" onClick={closeHistory}>닫기</button></DialogActions>
+  </ConfirmDialog>}
  </section>;
 }
 
