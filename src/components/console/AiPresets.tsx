@@ -49,8 +49,8 @@ export function AiPresets({canEdit=false}:{canEdit?:boolean}={}){
    <p className="muted" aria-live="polite">{items.length.toLocaleString('ko-KR')}개 표시</p>
    {items.length?<ul className="ai-presets-grid" data-kind={groupKey}>{items.map(it=><li key={it.id}><button type="button" className="ai-presets-card" onClick={()=>setOpen(it)} aria-label={`${it.title} 자세히 보기`}>
     {/* eslint-disable-next-line @next/next/no-img-element -- public service image on another origin */}
-    <img src={origin+it.image} alt="" loading="lazy"/>
-    <span className="ai-presets-title">{it.title}</span>
+    <span className="ai-presets-preview"><img src={origin+it.image} alt="" loading="lazy"/>
+    <span className="ai-presets-title">{it.title}</span></span>
     <span className="ai-presets-meta">{[catLabel(it.category),it.detail].filter(Boolean).join(' · ')||' '}</span>
     {group?.key==='costume'&&<span className="ai-presets-badge" data-on={!!it.shopUrl}>{it.shopUrl?'쿠팡 연결됨':'미연결'}</span>}
    </button></li>)}</ul>:<EmptyState/>}
