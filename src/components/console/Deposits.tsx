@@ -32,10 +32,11 @@ export function Deposits({canUpdate}:{canUpdate:boolean}){
 }
 
 function CompanyAccount({canUpdate}:{canUpdate:boolean}){
- const state=useData<Account|null>('/admin/bank-transfer/account'),confirmAction=useConfirm(),snackbar=useSnackbar();
+ const state=useData<Account|Record<string,never>|null>('/admin/bank-transfer/account'),confirmAction=useConfirm(),snackbar=useSnackbar();
  const [form,setForm]=useState({bankName:'',accountNumber:'',holder:'',enabled:false}),[busy,setBusy]=useState(false),[error,setError]=useState('');
- useEffect(()=>{if(state.data)setForm({bankName:state.data.bankName,accountNumber:state.data.accountNumber,holder:state.data.holder,enabled:state.data.enabled});},[state.data]);
- const current=state.data,ready=!state.loading||current!==null;
+ const current=state.data?.bankName?state.data:null;
+ useEffect(()=>{if(current)setForm({bankName:current.bankName,accountNumber:current.accountNumber,holder:current.holder,enabled:current.enabled});},[current]);
+ const ready=!state.loading||current!==null;
  const valid=!!form.bankName.trim()&&form.bankName.trim().length<=20&&!!form.holder.trim()&&form.holder.trim().length<=20&&/^[0-9-]{6,30}$/.test(form.accountNumber.trim());
  async function save(e:React.FormEvent){e.preventDefault();if(busy||!valid)return;
   const next=`${form.bankName.trim()} ${form.accountNumber.trim()} (예금주 ${form.holder.trim()}) · ${form.enabled?'사용':'사용 안 함'}`;

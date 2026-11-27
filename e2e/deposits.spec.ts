@@ -13,7 +13,7 @@ async function mock(page:Page){
   const ok=(data:unknown)=>route.fulfill({json:{success:true,data,errorMessage:null,errorCode:null}});
   if(req.method()!=='GET')posts.push({path,body:req.postDataJSON()});
   if(path==='/me')return ok({id:'qa',name:'검증 운영자',role:'ADMIN',permissions:{deposits:{view:true,update:true}}});
-  if(path==='/bank-transfer/account'&&req.method()==='GET')return ok(null);
+  if(path==='/bank-transfer/account'&&req.method()==='GET')return ok({});
   if(path==='/bank-transfer/account')return ok({...req.postDataJSON(),updatedAt:new Date().toISOString()});
   if(path==='/bank-transfer/payments')return ok({items:url.searchParams.get('status')==='confirmed'?[confirmed]:[payment],total:1,page:1});
   if(path==='/bank-transfer/refunds')return ok([refund]);
@@ -26,6 +26,14 @@ async function mock(page:Page){
  });
  return {errors,posts};
 }
+
+test('unset general account still renders the deposit list',async({page})=>{
+ const {errors}=await mock(page);
+ await page.goto('/console/deposits');
+ await expect(page.getByText('미설정 (무통장입금 주문 불가)')).toBeVisible();
+ await expect(page.getByRole('table',{name:'무통장입금 주문'})).toBeVisible();
+ expect(errors).toEqual([]);
+});
 
 test('deposits: account setup, confirm, cancel, cash receipt and refund transfer flows',async({page},info)=>{
  const {errors,posts}=await mock(page);
