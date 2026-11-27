@@ -8,7 +8,7 @@ for(const [name,size] of [['pc',{width:1440,height:900}],['mobile',{width:390,he
 test(`웹 열기: ${name} 헤더에 하나만 보이고 프로필 왼쪽, 새 탭으로 서비스 (API 대역)`,async({page},info)=>{
  await page.setViewportSize(size);await fixture(page);await page.goto('/console');
  const link=page.getByRole('link',{name:'웹 열기',exact:true}).filter({visible:true});await expect(link).toHaveCount(1);
- await expect(link).toHaveAttribute('href','https://crefans.com/service/feed');await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel',/noopener/);
+ await expect(link).toHaveAttribute('href','http://127.0.0.1:3000/service/feed');await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel',/noopener/);
  const profile=page.getByRole('link',{name:/^마이페이지/}).filter({visible:true});const [a,b]=[await link.boundingBox(),await profile.boundingBox()];
  expect(a!.x+a!.width).toBeLessThanOrEqual(b!.x);expect(Math.abs((a!.y+a!.height/2)-(b!.y+b!.height/2))).toBeLessThan(4);
  await page.screenshot({path:info.outputPath(`${name}.png`)});
