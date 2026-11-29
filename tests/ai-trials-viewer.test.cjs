@@ -65,3 +65,12 @@ test('sample sex labels and concealed samples: no image URL until photo viewer o
  const gone=renderToStaticMarkup(React.createElement(m.Thumb,{...props,concealed:true,deleted:true}));
  assert.match(gone,/삭제됨/);assert.doesNotMatch(gone,/>사진 보기<|<img/);
 });
+test('trial detail hides both sample thumbnails, retains own upload thumbnail and sex labels in fullscreen viewer',()=>{
+ const at='2026-11-29T00:00:00Z';
+ const data={id:'guest:test',consents:[],claimed:null,uploads:[{id:'female',sample:true,sampleGender:'female',at},{id:'male',sample:true,sampleGender:'male',at},{id:'own',sample:false,at}],results:[],generations:[],posts:[]};
+ const c=load('src/components/console/AiTrials.tsx',{'./ConsoleIcon':{ConsoleIcon:stub},'./ConsoleData':{useData:()=>({data}),State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'@/lib/console-api':{api:async()=>({})}});
+ const html=renderToStaticMarkup(React.createElement(c.TrialContent,{id:data.id,canComment:false}));
+ assert.equal((html.match(/>사진 보기</g)||[]).length,2);assert.match(html,/샘플 사진 · 여성/);assert.match(html,/샘플 사진 · 남성/);
+ assert.doesNotMatch(html,/src="[^" ]*\/(female|male)"/);assert.match(html,/src="[^" ]*\/own"/);
+ assert.deepEqual(c.trialPhotos(data).map(p=>p.label.split(' · ').slice(0,-1).join(' · ')),['샘플 사진 · 여성','샘플 사진 · 남성','직접 올린 사진']);
+});
