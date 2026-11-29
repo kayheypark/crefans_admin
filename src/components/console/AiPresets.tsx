@@ -45,6 +45,7 @@ export function AiPresets({canEdit=false}:{canEdit?:boolean}={}){
     {group?.key==='costume'&&<label>쿠팡 링크<select value={link} onChange={e=>setLink(e.target.value as LinkFilter)}><option value="all">전체</option><option value="linked">연결됨</option><option value="unlinked">미연결</option></select></label>}
     <label className="ai-presets-search">검색<input type="search" value={query} placeholder="라벨·설명·프롬프트" onChange={e=>setQuery(e.target.value)}/></label>
    </div>
+   {group?.key==='costume'&&(category==='all'?<p className="muted">의상 분류를 선택하면 라이선스 계약 상태를 확인할 수 있습니다.</p>:<CostumeLicense key={category} category={category} label={catLabel(category)} canEdit={canEdit}/>)}
    {group?.key==='costume'&&<p className="ai-presets-linkstat"><span className="ai-presets-badge" data-on={linked===group.items.length}>{linked===group.items.length?'전체 연결':'일부 미연결'}</span> 쿠팡 파트너스 링크 {linked}/{group.items.length}개 연결 · 결과 화면의 「쿠팡에서 보기」로 열립니다</p>}
    <p className="muted" aria-live="polite">{items.length.toLocaleString('ko-KR')}개 표시</p>
    {items.length?<ul className="ai-presets-grid" data-kind={groupKey}>{items.map(it=><li key={it.id}><button type="button" className="ai-presets-card" onClick={()=>setOpen(it)} aria-label={`${it.title} 자세히 보기`}>
@@ -57,6 +58,31 @@ export function AiPresets({canEdit=false}:{canEdit?:boolean}={}){
   </>}
   {open&&<PresetDialog key={groupKey+open.id} groupKey={groupKey} canEdit={canEdit} item={open} origin={origin} category={catLabel(open.category)} costume={groupKey==='costume'} onClose={()=>setOpen(null)}/>}
  </section>;
+}
+
+function CostumeLicense({category,label,canEdit}:{category:string;label:string;canEdit:boolean}){
+ const [signed,setSigned]=useState<boolean|null>(null),[saving,setSaving]=useState(false),[error,setError]=useState('');
+ const [attempt,setAttempt]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  api<string[]>('/admin/costume-licenses').then(rows=>{if(active)setSigned(rows.includes(category));})
+   .catch(()=>{if(active)setError('계약 상태를 불러오지 못했습니다.');});
+  return ()=>{active=false;};
+ },[category,attempt]);
+ async function save(){
+  if(!canEdit||saving||signed===null)return;
+  setSaving(true);setError('');
+  try{const result=await api<{contracted:boolean}>('/admin/costume-licenses',{category,contracted:!signed},'PUT');setSigned(result.contracted);}
+  catch{setError('저장 결과를 다시 확인해 주세요.');setSigned(null);}
+  finally{setSaving(false);}
+ }
+ return <div className="filters" aria-label="의상 라이선스">
+  <strong>{label} 라이선스 계약</strong>
+  {signed!==null&&<span role="status" className="ai-presets-badge" data-on={signed}>{signed?'계약 체결':'라이선스 확인 중'}</span>}
+  {signed===null&&!error&&<span>조회 중…</span>}
+  {canEdit&&signed!==null&&<button type="button" disabled={saving} onClick={save}>{saving?'저장 중…':signed?'확인 중으로 변경':'체결로 변경'}</button>}
+  {error&&<><span role="alert">{error}</span><button type="button" onClick={()=>{setError('');setAttempt(n=>n+1);}}>다시 조회</button></>}
+ </div>;
 }
 
 function PresetDialog({item,groupKey,canEdit,origin,category,costume,onClose}:{groupKey:string;canEdit:boolean;item:CatalogItem;origin:string;category:string;costume:boolean;onClose:()=>void}){
