@@ -1279,3 +1279,6 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 ## 의상 카테고리별 계약 상태
 
 - 2026-11-30T06:55+09:00 로컬 작업본 3ded953 기반. AI 사진 프리셋의 코스튬 분류별 계약 조회·권한별 변경·실패 재조회 구현. node --test tests/ai-presets.test.cjs 기존 필터 등 2/2 통과. 세 저장소 tsc --noEmit --incremental false 종료 0. 운영 배포·실계약 데이터 변경 없음.
+
+- 2026-11-30 08:51 KST 시계형 라이선스 상태 운영 릴리스. 15e1dfd / license-clock-r2-1130 exit 0. 실제 계약 저장은 실행하지 않음. 이 기능을 dev에도 반영 후 과거 dev/prod 분기로 배포 도구의 prod-only 옵션 사용.
+- 2026-11-30 운영 관리 사이드바 목록에서 빠졌던 AI 사진 프리셋을 AI 사진 체험 관리 다음에 연결. PC·모바일 공용 메뉴, 기존 members 조회 권한 적용.
