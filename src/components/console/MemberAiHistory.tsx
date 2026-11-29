@@ -9,7 +9,7 @@ import {ConfirmDialog,DialogActions} from './TypedConfirm';
 import {EmptyState} from './EmptyState';
 import {Options,PhotoViewer,type Generation} from './AiTrials';
 
-type Photo={id:string;at:string;deleted:boolean;ready:boolean};
+type Photo={standardFace?:boolean;id:string;at:string;deleted:boolean;ready:boolean};
 export type MemberAiHistory={member:{id:string;nickname:string|null;enabled:boolean};promptVisible:boolean;limit:number;truncated:{uploads:boolean;results:boolean;generations:boolean};
  /** 2026-11-24: PostHog replays reported by the member's browser, oldest first. */replays?:{sessionId:string;at:string;url:string}[];
  uploads:(Photo&{results:string[]})[];results:(Photo&{sourceId:string|null;croppedFrom:string|null})[];generations:Generation[]};
@@ -17,8 +17,9 @@ const date=(v:string)=>new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'
 export const memberPhotoUrl=(member:string,media:string)=>`/api/v1/admin/members/${encodeURIComponent(member)}/ai-history/media/${encodeURIComponent(media)}`;
 /** Every viewable photo in history order (uploads, generation results, other results), once each, deleted ones skipped. */
 export function memberPhotos(d:MemberAiHistory){
- const deleted=new Map([...d.uploads,...d.results].map(p=>[p.id,p.deleted] as const)),seen=new Set<string>(),list:{media:string;url:string;label:string}[]=[];
- const add=(media:string|null|undefined,label:string)=>{if(!media||seen.has(media)||deleted.get(media)!==false)return;seen.add(media);list.push({media,url:memberPhotoUrl(d.member.id,media),label});};
+ const deleted=new Map([...d.uploads,...d.results].map(p=>[p.id,p.deleted] as const)),seen=new Set<string>(),list:{media:string;url:string;label:string;badge?:'STANDARD'}[]=[];
+ const standard=new Set(d.results.filter(p=>p.standardFace).map(p=>p.id));
+ const add=(media:string|null|undefined,label:string)=>{if(!media||seen.has(media)||deleted.get(media)!==false)return;seen.add(media);list.push({media,url:memberPhotoUrl(d.member.id,media),label,...(standard.has(media)?{badge:'STANDARD' as const}:{})});};
  for(const u of d.uploads)add(u.id,`올린 사진 · ${date(u.at)}`);
  for(const g of d.generations)add(g.resultId,'생성 결과');
  for(const r of d.results)add(r.id,`${r.croppedFrom?'자른 사진':'생성 결과'} · ${date(r.at)}`);
@@ -30,9 +31,9 @@ function MemberAiContent({memberId}:{memberId:string}){
  const photos=useMemo(()=>d?memberPhotos(d):[],[d]),[viewer,setViewer]=useState<number|null>(null);
  if(!d)return <State {...state}/>;
  const open=(media:string)=>{const i=photos.findIndex(p=>p.media===media);if(i>=0)setViewer(i);};
- const deleted=new Map([...d.uploads,...d.results].map(p=>[p.id,p.deleted] as const));
+ const deleted=new Map([...d.uploads,...d.results].map(p=>[p.id,p.deleted] as const)),standard=new Set(d.results.filter(p=>p.standardFace).map(p=>p.id));
  // eslint-disable-next-line @next/next/no-img-element -- authenticated admin route, not an optimizable public image
- const thumb=(media:string,label:string)=><figure key={media} className="ai-trial-photo">{deleted.get(media)!==false?<div className="ai-trial-gone">{deleted.has(media)?'삭제됨':'목록 밖'}</div>:<button type="button" className="ai-trial-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={memberPhotoUrl(d.member.id,media)} alt={label} loading="lazy"/></button>}<figcaption>{label}</figcaption></figure>;
+ const thumb=(media:string,label:string)=><figure key={media} className="ai-trial-photo">{deleted.get(media)!==false?<div className="ai-trial-gone">{deleted.has(media)?'삭제됨':'목록 밖'}</div>:<button type="button" className="ai-trial-thumb standard-face-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={memberPhotoUrl(d.member.id,media)} alt={label} loading="lazy"/>{standard.has(media)&&<span className="standard-face-badge">STANDARD</span>}</button>}<figcaption>{label}</figcaption></figure>;
  const cut=(on:boolean)=>on?<p className="muted">최근 {d.limit}개까지만 보여 줍니다.</p>:null;
  const shown=new Set(d.generations.map(g=>g.resultId)),extra=d.results.filter(r=>!shown.has(r.id));
  return <div className="ai-trial-detail"><MemberStandardFaces memberId={memberId}/>
