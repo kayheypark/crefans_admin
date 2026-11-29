@@ -1275,3 +1275,7 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 
 ## 2026-11-29 체험 관리 샘플 사진 구분·기본 숨김
 요청:체험상세에서샘플남녀구분,샘플원본은사진보기클릭때만표시. 합격조건:여성/남성샘플정확파일명분류·일반업로드불변·샘플초기img없음·기존인증viewer로열기·삭제사진보기불가. 원인:서버기존여성샘플명만검사하여남성샘플직접업로드로오분류. 서버양쪽파일명count/상세sampleGender추가,콘솔남성/여성라벨및사진보기버튼(초기이미지요청없음). 권한/열람감사경로변경없음. 검증:서버Nestbuild exit0·샘플분류/목록계약2tests pass,콘솔tsc exit0·viewer/라벨/숨김/일반/삭제6tests pass,gitdiffcheck0. 증거각.local/trial-samples/{build또는typecheck.log,tests.log}. 실제운영회원사진조회/유료호출0. 다음dev통합·배포검증.
+
+## 의상 카테고리별 계약 상태
+
+- 2026-11-30T06:55+09:00 로컬 작업본 3ded953 기반. AI 사진 프리셋의 코스튬 분류별 계약 조회·권한별 변경·실패 재조회 구현. node --test tests/ai-presets.test.cjs 기존 필터 등 2/2 통과. 세 저장소 tsc --noEmit --incremental false 종료 0. 운영 배포·실계약 데이터 변경 없음.
