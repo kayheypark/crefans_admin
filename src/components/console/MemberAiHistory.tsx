@@ -2,6 +2,7 @@
 // 회원 AI 사진 기록(2026-11-24 사용자 요청: 'AI 체험관리' 히스토리처럼 특정 회원 — 크리에이터 여부 무관 — 이 올린 사진, AI로 만든 사진,
 // 생성 성공·실패 이력을 시간순으로). 서버 /api/v1/admin/members/{id}/ai-history(members.view, 요청 문장은 logs.view도 필요,
 // 열람마다 admin.member_ai_viewed; 회원 브라우저가 보고한 PostHog 리플레이 링크 replays 포함), 사진은 .../ai-history/media/{mediaId}(운영자 세션으로만 전송, 열람마다 admin.member_ai_media_viewed).
+import {MemberStandardFaces} from './MemberStandardFaces';
 import {useMemo,useState} from 'react';
 import {useData,State} from './ConsoleData';
 import {ConfirmDialog,DialogActions} from './TypedConfirm';
@@ -34,7 +35,7 @@ function MemberAiContent({memberId}:{memberId:string}){
  const thumb=(media:string,label:string)=><figure key={media} className="ai-trial-photo">{deleted.get(media)!==false?<div className="ai-trial-gone">{deleted.has(media)?'삭제됨':'목록 밖'}</div>:<button type="button" className="ai-trial-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={memberPhotoUrl(d.member.id,media)} alt={label} loading="lazy"/></button>}<figcaption>{label}</figcaption></figure>;
  const cut=(on:boolean)=>on?<p className="muted">최근 {d.limit}개까지만 보여 줍니다.</p>:null;
  const shown=new Set(d.generations.map(g=>g.resultId)),extra=d.results.filter(r=>!shown.has(r.id));
- return <div className="ai-trial-detail">
+ return <div className="ai-trial-detail"><MemberStandardFaces memberId={memberId}/>
   <p className="muted">회원 {d.member.nickname||d.member.id}{!d.member.enabled&&' · 비활성'} · 사진과 열람은 감사 기록에 남습니다.{!d.promptVisible&&' 요청 문장은 로그 조회 권한이 있어야 보입니다.'}</p>
   <dl className="ai-trial-summary"><div><dt>리플레이</dt><dd>{d.replays?.length?<span className="ai-trial-replays">{d.replays.map((r,i)=><a key={r.sessionId} href={r.url} target="_blank" rel="noopener noreferrer" title={r.sessionId}>PostHog {i+1} · {date(r.at)}</a>)}</span>:'연결된 리플레이 없음'}</dd></div></dl>
   <h3>올린 사진 {d.uploads.length}장</h3>{cut(d.truncated.uploads)}
