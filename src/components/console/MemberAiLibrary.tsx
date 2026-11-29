@@ -2,6 +2,7 @@
 // 회원 AI 사진 보관함(2026-11-24 사용자 요청): 회원이 '내 보관함'에 넣은 사진 전체 — 유지 중인 것과 회원이 지운 것('삭제됨', 소프트 삭제라
 // 원본이 남음) — 을 분류·이름·업로드/보관/삭제 시각과 함께. 회원 리스트에서 열며, 서버 /api/v1/admin/members/{id}/ai-library
 // (members.view, 열람마다 admin.member_ai_library_viewed), 사진은 AI 사진 기록과 같은 .../ai-history/media/{mediaId}(열람마다 감사 기록).
+import {MemberStandardFaces} from './MemberStandardFaces';
 import {useMemo,useState} from 'react';
 import {useData,State} from './ConsoleData';
 import {EmptyState} from './EmptyState';
@@ -48,7 +49,7 @@ export function MemberAiLibraryContent({memberId}:{memberId:string}){
  const items=useMemo(()=>d?d.items.filter(i=>filter==='all'||i.status===filter):[],[d,filter]);
  const photos=useMemo(()=>d?items.filter(i=>!i.fileDeleted&&i.category!=='video').map(i=>({media:i.id,url:memberPhotoUrl(d.member.id,i.id),label:libraryCaption(i).join(' · ')})):[],[d,items]);
  if(!d)return <State {...state}/>;
- return <div className="ai-library">
+ return <div className="ai-library"><MemberStandardFaces memberId={memberId}/><h3>보관함 파일</h3>
   <p className="muted">전체 {d.counts.total}개 · 유지 중 {d.counts.active}개 · 삭제됨 {d.counts.deleted}개. 회원이 지운 파일도 원본이 남아 있으면 열 수 있습니다.{d.truncated&&` 최근 ${d.limit}개까지만 보여 줍니다.`}</p>
   <div className="ai-library-filters" role="group" aria-label="보관함 사진 상태">{FILTERS.map(([value,label])=><button key={value} type="button" className="chip" aria-pressed={filter===value} onClick={()=>{setFilter(value);setViewer(null);}}>{label}</button>)}</div>
   {items.length?<div className="ai-trial-photos">{items.map(i=>{const lines=libraryCaption(i),index=photos.findIndex(p=>p.media===i.id);

@@ -649,3 +649,8 @@ button.danger{color:var(--danger)}
  .trial-swipe-body{min-height:0;flex:1;overflow-y:auto;overscroll-behavior-y:contain}
  .trial-swipe-body>.ai-trial-detail{overflow:visible}
 }
+
+.standard-face-history{margin:0 0 24px;padding-bottom:20px;border-bottom:1px solid var(--line,#e2e5ed)}.standard-face-history .section-head h3{margin:0}.standard-face-thumb{position:relative}.standard-face-badge{position:absolute;top:6px;left:6px;background:#2461e8;color:#fff;padding:3px 6px;border-radius:5px;font-size:9px;font-weight:800;letter-spacing:.3px;pointer-events:none}.standard-face-history figcaption small,.standard-face-id{overflow-wrap:anywhere;font-size:11px}.standard-face-history [data-status=deleted] figcaption strong{color:#b42318}
+
+.standard-face-viewer-badge{position:absolute;z-index:3;top:16px;left:16px;background:#2461e8;color:white;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.standard-face-history figcaption{display:flex;flex-direction:column;gap:3px}.standard-face-history figcaption small{color:#8790a2}

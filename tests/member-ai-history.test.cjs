@@ -12,7 +12,7 @@ const detail={member:{id:'m-1',nickname:'회원',enabled:true},replays:[{session
  results:[{id:'r1',at:'2026-11-24T00:02:00Z',deleted:false,ready:true,sourceId:'u1',croppedFrom:null},{id:'r2',at:'2026-11-24T00:03:00Z',deleted:false,ready:true,sourceId:'r1',croppedFrom:'r1'}],
  generations:[{at:'2026-11-24T00:01:30Z',outcome:'failed',requestId:'q0',errorCode:'moderation_blocked',resultId:null,detail:'expired',options:null},{at:'2026-11-24T00:02:00Z',outcome:'succeeded',requestId:'q1',errorCode:null,resultId:'r1',detail:'available',options:null,prompt:'창가 포즈'}]};
 const trials={Options:()=>React.createElement('i',null,'옵션'),PhotoViewer:()=>null};
-const m=load('src/components/console/MemberAiHistory.tsx',{'./ConsoleData':{useData:()=>({data:detail}),State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials});
+const m=load('src/components/console/MemberAiHistory.tsx',{'./MemberStandardFaces':{MemberStandardFaces:()=>null},'./ConsoleData':{useData:()=>({data:detail}),State:stub},'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials});
 test('photos come from the member route in history order, once each, deleted ones skipped',()=>{
  assert.deepEqual(m.memberPhotos(detail).map(p=>[p.media,p.url]),[['u1','/api/v1/admin/members/m-1/ai-history/media/u1'],['r1','/api/v1/admin/members/m-1/ai-history/media/r1'],['r2','/api/v1/admin/members/m-1/ai-history/media/r2']]);
 });
@@ -41,7 +41,7 @@ test('library: opened from the member list; kept and deleted photos with categor
   {id:'l2',category:'outfit',title:'옛 옷',sourceVideo:'processing',status:'deleted',uploadedAt:'2026-11-23T00:00:00Z',savedAt:'2026-11-23T00:01:00Z',deletedAt:'2026-11-24T02:00:00Z',fileDeleted:false,aiGenerated:true,ready:true},
   {id:'l3',category:null,title:null,status:'deleted',uploadedAt:'2026-11-20T00:00:00Z',savedAt:null,deletedAt:null,fileDeleted:true,aiGenerated:false,ready:true},
   {id:'l4',category:'video',title:'전체 영상',status:'active',uploadedAt:'2026-11-24T00:00:00Z',savedAt:'2026-11-24T00:01:00Z',deletedAt:null,fileDeleted:false,aiGenerated:false,ready:true,sourceVideo:'ready'}]};
- const paths=[];const L=load('src/components/console/MemberAiLibrary.tsx',{'./ConsoleData':{useData:p=>{paths.push(p);return {data:lib};},State:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials,'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub}});
+ const paths=[];const L=load('src/components/console/MemberAiLibrary.tsx',{'./MemberStandardFaces':{MemberStandardFaces:()=>null},'./ConsoleData':{useData:p=>{paths.push(p);return {data:lib};},State:stub},'./EmptyState':{EmptyState:stub},'./AiTrials':trials,'./TypedConfirm':{ConfirmDialog:stub,DialogActions:stub}});
  const html=renderToStaticMarkup(React.createElement(L.MemberAiLibraryContent,{memberId:'m-1'}));
  assert.deepEqual(paths,['/admin/members/m-1/ai-library']);
  assert.equal((html.match(/원본 동영상 보기/g)||[]).length,2);assert.match(html,/동영상 준비 중/);assert.match(html,/\/l4\/source-video\/thumbnail/);assert.doesNotMatch(html,/source-video"/,'the list only loads the still image');

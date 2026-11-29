@@ -1255,3 +1255,7 @@
 
 - 운영 DB에서 일반 계좌 설정 0건, 콩 전용 설정 1건을 읽기 전용 count로 확인. 서버 EnvelopeInterceptor는 일반 계좌 미설정 null을 {}로 직렬화. 콘솔이 이를 설정된 계좌로 취급해 다음 렌더에서 undefined.trim() 예외.
 - 운영 기준 d571ccb의 Deposits.tsx에서 CompanyAccount 2회 렌더 대조로 예외 재현. 수정본은 {}, null, 유효 계좌 3가지 입력 통과. 브라우저 회귀 테스트 추가. 로컬 Playwright는 디스크 부족 경고 후 페이지 이동 시간 초과. 운영 배포 및 수정본 실화면 검증 대기.
+
+## 2026-11-29 운영콘솔 회원 표준 얼굴 전체 이력
+요청범위: 회원 보관함/AI사진기록 양쪽에서 생성된표준얼굴 전체버전(현재적용/보관/회원삭제) 및 변경기록 조회. feature origin/prod4b97e56에서새작업본생성, dev통합후개발배포예정/운영별도. MemberStandardFaces 재사용, 버전/이벤트 각20개독립페이지·새로고침·상태·생성/마지막적용/삭제시각·등록수·ID·STANDARD썸네일/확대표시. 읽기전용, operator전용파일경로사용,파일파기시없음표시. 기존MemberAiHistory/MemberAiLibrary공통호출. 기존PhotoViewer에optionalSTANDARD뱃지만추가.
+검증:npm ci lockfile정확설치(초기다른작업본node_modules공유에@dnd-kit누락→공유폴더변경없이본작업본별도설치),타입검사통과. 신규화면3+기존회원기록3=6/6pass. 전체check71중68pass/3fail:기존ai-reviews useMobileList대역누락이며origin/prod AiTrials원문을주입한동일검사에서도같은3fail 재현,신규기능문제로분류안함/전체통과주장안함. 실제컴포넌트+CSS synthetic이미지fixture390/1200 가로넘침0·390육안확인 및캡션개행보완. 증거.local/standard-faces/{typecheck.log,tests.log,check.log,baseline-reviews.log,visual.log,console-390.png,console-1200.png}. 실운영자로그인/실회원사진·운영변경/유료AI호출0. 다음dev통합/API먼저배포→콘솔개발배포→실기동·권한경계검증.

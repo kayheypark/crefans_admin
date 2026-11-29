@@ -156,7 +156,7 @@ function TrialsView({canComment}:{canComment:boolean}){
 // 2026-11-21 user request: the full-screen view moves to the previous/next photo by swiping (touch or mouse drag), a sideways
 // trackpad/mouse scroll, ←/→ keys or the buttons. The order is the history's: uploads, generation results, other results, post photos
 // (deleted photos skipped, each photo once).
-type Viewer={media:string;url:string;label:string};
+type Viewer={media:string;url:string;label:string;badge?:'STANDARD'};
 const ViewerContext=createContext<(media:string)=>void>(()=>{});
 function Thumb({trial,media,label,deleted}:{trial:string;media:string;label:string;deleted?:boolean}){
  const open=useContext(ViewerContext),url=photoUrl(trial,media);
@@ -181,7 +181,7 @@ export function PhotoViewer({photos,index,onIndex,onClose}:{photos:Viewer[];inde
   return()=>{window.removeEventListener('keydown',key,true);window.removeEventListener('resize',resize);};});
  if(!photo)return null;
  return <div className="ai-trial-viewer" role="dialog" aria-modal="true" aria-label={photo.label} aria-roledescription="사진 넘겨보기">
-  <button ref={close} type="button" className="ai-trial-viewer-close" aria-label="사진 닫기" onClick={onClose}><ConsoleIcon name="close"/></button>
+  {photo.badge&&<span className="standard-face-viewer-badge">{photo.badge}</span>}<button ref={close} type="button" className="ai-trial-viewer-close" aria-label="사진 닫기" onClick={onClose}><ConsoleIcon name="close"/></button>
   {photos.length>1&&<><button type="button" className="ai-trial-viewer-nav" data-side="prev" aria-label="이전 사진" disabled={index===0} onClick={()=>go(-1)}>‹</button><button type="button" className="ai-trial-viewer-nav" data-side="next" aria-label="다음 사진" disabled={index===photos.length-1} onClick={()=>go(1)}>›</button></>}
   <div ref={strip} className="ai-trial-viewer-strip" data-testid="ai-trial-viewer-strip" onScroll={e=>{const el=e.currentTarget;if(target.current!==null){if(Math.abs(el.scrollLeft-target.current*el.clientWidth)>2)return;target.current=null;}const i=slideAt(el.scrollLeft,el.clientWidth,photos.length);if(i!==shown.current){shown.current=i;onIndex(i);}}}
    onTouchStart={()=>{target.current=null;}} onWheel={()=>{target.current=null;}}>
