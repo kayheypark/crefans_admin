@@ -17,8 +17,9 @@ export type Generation={at:string;outcome:'succeeded'|'failed';requestId:string|
  options:{mode:string|null;kind:string|null;editKinds:string[]|null;targetGender:string|null;costumes:{id:string;name:string}[];backgroundId:string|null;presets:{kind:string;key:string}[];aspectRatio:string|null;generationMethod:string|null}|null};
 type OfficialComment={id:string;body:string;at:string;hidden:boolean;by:{id:string;name:string|null}};
 type TrialDetail={/** 2026-11-24: the official crefans account comments are written as; null = not set on the server. */officialAccount?:{name:string}|null;favorite?:boolean;id:string;startedAt:string;consents:{at:string;version:string|null}[];claimed:{at:string}|null;promptVisible:boolean;replays?:{sessionId:string;at:string;url:string}[];/** 2026-11-23: distinct IPs seen on the trial's own rows, newest first (max 20). */ips?:TrialIp[];entry?:{label:string;landingPath:string|null;at:string}|null;
- uploads:(Photo&{sample:boolean;results:string[]})[];results:(Photo&{sourceId:string|null;croppedFrom:string|null})[];generations:Generation[];
+ uploads:(Photo&{sample:boolean;sampleGender?:'female'|'male'|null;results:string[]})[];results:(Photo&{sourceId:string|null;croppedFrom:string|null})[];generations:Generation[];
  posts:{id:string;title:string;body:string;status:string;public:boolean;deleted:boolean;hidden:boolean;publishedAt:string|null;createdAt:string;mediaIds:string[];officialComments?:OfficialComment[]}[]};
+export const uploadLabel=(u:{sample:boolean;sampleGender?:'female'|'male'|null})=>u.sample?`샘플 사진${u.sampleGender==='male'?' · 남성':u.sampleGender==='female'?' · 여성':''}`:'직접 올린 사진';
 const date=(v:string|null)=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'없음';
 const short=(id:string)=>id.slice(6,14);
 const kinds:Record<string,string>={makeup:'메이크업',expression:'표정',pose:'포즈',camera:'구도',lens:'렌즈',body:'신체',background:'배경',outfit:'의상'};
@@ -158,10 +159,10 @@ function TrialsView({canComment}:{canComment:boolean}){
 // (deleted photos skipped, each photo once).
 type Viewer={media:string;url:string;label:string;badge?:'STANDARD'};
 const ViewerContext=createContext<(media:string)=>void>(()=>{});
-function Thumb({trial,media,label,deleted}:{trial:string;media:string;label:string;deleted?:boolean}){
+export function Thumb({trial,media,label,deleted,concealed=false}:{trial:string;media:string;label:string;deleted?:boolean;concealed?:boolean}){
  const open=useContext(ViewerContext),url=photoUrl(trial,media);
  // eslint-disable-next-line @next/next/no-img-element -- authenticated admin route, not an optimizable public image
- return <figure className="ai-trial-photo">{deleted?<div className="ai-trial-gone">삭제됨</div>:<button type="button" className="ai-trial-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={url} alt={label} loading="lazy"/></button>}<figcaption>{label}</figcaption></figure>;
+ return <figure className="ai-trial-photo">{deleted?<div className="ai-trial-gone">삭제됨</div>:concealed?<button type="button" onClick={()=>open(media)}>사진 보기</button>:<button type="button" className="ai-trial-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={url} alt={label} loading="lazy"/></button>}<figcaption>{label}</figcaption></figure>;
 }
 /** Slide index shown by a horizontal scroll-snap strip (each slide is one strip width). */
 export function slideAt(scrollLeft:number,width:number,count:number){return width>0?Math.max(0,Math.min(count-1,Math.round(scrollLeft/width))):0;}
@@ -211,7 +212,7 @@ export function Options({g}:{g:Generation}){
 export function trialPhotos(d:TrialDetail):Viewer[]{
  const deleted=new Map([...d.uploads.map(u=>[u.id,!!u.deleted] as const),...d.results.map(r=>[r.id,!!r.deleted] as const)]),seen=new Set<string>(),list:Viewer[]=[];
  const add=(media:string|null|undefined,label:string)=>{if(!media||seen.has(media)||deleted.get(media))return;seen.add(media);list.push({media,url:photoUrl(d.id,media),label});};
- for(const u of d.uploads)add(u.id,`${u.sample?'샘플 원본':'직접 올린 사진'} · ${date(u.at)}`);
+ for(const u of d.uploads)add(u.id,`${uploadLabel(u)} · ${date(u.at)}`);
  for(const g of d.generations)add(g.resultId,'생성 결과');
  for(const r of d.results)add(r.id,`${r.croppedFrom?'자른 사진':'생성 결과'} · ${date(r.at)}`);
  for(const p of d.posts)for(const m of p.mediaIds)add(m,'게시 사진');
@@ -238,7 +239,7 @@ export function TrialContent({id,canComment}:{id:string;canComment:boolean}){
    <div><dt>리플레이</dt><dd>{d.replays?.length?<span className="ai-trial-replays">{d.replays.map((r,i)=><a key={r.sessionId} href={r.url} target="_blank" rel="noopener noreferrer" title={r.sessionId}>PostHog {i+1} · {date(r.at)}</a>)}</span>:'연결된 리플레이 없음'}</dd></div>
   </dl>
   <h3>올린 사진 {d.uploads.length}장</h3>
-  {d.uploads.length?<div className="ai-trial-photos">{d.uploads.map(u=><Thumb key={u.id} trial={d.id} media={u.id} deleted={u.deleted} label={`${u.sample?'샘플 원본':'직접 올린 사진'} · ${date(u.at)}`}/>)}</div>:<EmptyState>올린 사진이 없습니다.</EmptyState>}
+  {d.uploads.length?<div className="ai-trial-photos">{d.uploads.map(u=><Thumb key={u.id} trial={d.id} media={u.id} deleted={u.deleted} concealed={u.sample} label={`${uploadLabel(u)} · ${date(u.at)}`}/>)}</div>:<EmptyState>올린 사진이 없습니다.</EmptyState>}
   <h3>생성 히스토리 {d.generations.length}회 (성공 {d.generations.filter(g=>g.outcome==='succeeded').length})</h3>
   {d.generations.length?<ol className="ai-trial-timeline">{d.generations.map((g,i)=><li key={g.requestId||i} data-outcome={g.outcome}>
    <div className="ai-trial-when"><strong>{i+1}. {g.outcome==='succeeded'?'성공':'실패'}</strong> {date(g.at)}{g.errorCode&&<span className="muted"> · {g.errorCode}</span>}</div>

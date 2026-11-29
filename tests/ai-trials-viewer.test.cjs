@@ -53,3 +53,15 @@ test('official comments: list with operator, form and delete only with content.u
  assert.match(unset,/공식 계정이 설정되지 않아/);assert.doesNotMatch(unset,/<textarea/);
  assert.match(fs.readFileSync('src/components/console/Console.tsx','utf8'),/<AiTrials canComment=\{can\(admin,'content','update'\)\}\/>/);
 });
+test('sample sex labels and concealed samples: no image URL until photo viewer opens; ordinary uploads retain thumbnails',()=>{
+ assert.equal(m.uploadLabel({sample:true,sampleGender:'male'}),'샘플 사진 · 남성');
+ assert.equal(m.uploadLabel({sample:true,sampleGender:'female'}),'샘플 사진 · 여성');
+ assert.equal(m.uploadLabel({sample:false}),'직접 올린 사진');
+ const props={trial:'guest:test',media:'sample',label:'샘플 사진 · 남성'};
+ const hidden=renderToStaticMarkup(React.createElement(m.Thumb,{...props,concealed:true}));
+ assert.match(hidden,/>사진 보기</);assert.doesNotMatch(hidden,/<img|src=/);
+ const regular=renderToStaticMarkup(React.createElement(m.Thumb,{...props,concealed:false}));
+ assert.match(regular,/<img/);assert.match(regular,/\/admin\/ai-trials\//);
+ const gone=renderToStaticMarkup(React.createElement(m.Thumb,{...props,concealed:true,deleted:true}));
+ assert.match(gone,/삭제됨/);assert.doesNotMatch(gone,/>사진 보기<|<img/);
+});
