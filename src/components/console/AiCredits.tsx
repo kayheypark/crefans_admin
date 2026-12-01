@@ -71,3 +71,30 @@ export function ResetFanAiQuotaButton({memberId,name,usedToday,onChanged}:{membe
   </ConfirmDialog>}
  </>;
 }
+
+export function SharedCreditsButton({memberId,name,balance,canSend,onChanged}:{memberId:string;name:string;balance:number|null;canSend:boolean;onChanged:()=>void}){
+ const snackbar=useSnackbar();
+ const [open,setOpen]=useState(false),[qty,setQty]=useState('1'),[days,setDays]=useState('30');
+ const [reason,setReason]=useState(''),[key,setKey]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const valid=validCreditQuantity(Number(qty))&&validCreditReason(reason)&&Number.isInteger(Number(days))&&Number(days)>=1&&Number(days)<=365;
+ async function submit(event:React.FormEvent){
+  event.preventDefault();if(!valid||busy)return;setBusy(true);setError('');
+  try{
+   const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/shared-ai-credits`,{requestId:key,quantity:Number(qty),reason:reason.trim(),validityDays:Number(days)});
+   snackbar(r.message);setOpen(false);onChanged();
+  }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ }
+ return <div className="actions"><strong>공용 잔액 {balance==null?'미집계':balance+'장'}</strong>
+  {canSend&&<button type="button" onClick={()=>{setKey(newRequestId());setQty('1');setDays('30');setReason('');setError('');setOpen(true);}}>공용 이용권 지급</button>}
+  {open&&<ConfirmDialog title={name+' 공용 이용권 지급'} onCancel={()=>{if(!busy)setOpen(false);}}>
+   <form className="editor" onSubmit={submit}>
+    <p>사진과 영상에서 함께 사용하는 이용권입니다. 영상 편집 권한은 별도로 관리됩니다.</p>
+    <p>현재 잔액 {balance==null?'미집계':balance+'장'}{balance!=null&&validCreditQuantity(Number(qty))&&` → 지급 후 ${balance+Number(qty)}장`}</p>
+    <label>지급 수량(장)<input type="number" required min="0.5" max="100" step="0.5" value={qty} onChange={e=>setQty(e.target.value)} disabled={busy}/></label>
+    <label>유효기간(일)<input type="number" required min="1" max="365" value={days} onChange={e=>setDays(e.target.value)} disabled={busy}/></label>
+    <label>내부 지급 사유<textarea required minLength={5} maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} disabled={busy}/></label>
+    {error&&<p role="alert" className="error">{error}</p>}
+    <DialogActions><button type="button" disabled={busy} onClick={()=>setOpen(false)}>취소</button><button type="submit" className="primary" disabled={!valid||busy}>{busy?'지급 중…':qty+'장 지급'}</button></DialogActions>
+   </form></ConfirmDialog>}
+ </div>;
+}
