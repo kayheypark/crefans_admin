@@ -140,13 +140,16 @@ function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<
    <div className="member-mobile-line">
     {cell(favorite,row)}
     <button className="member-identity" onClick={()=>setDetail(row.id)}><strong>{name}</strong>{handle&&<small>@{handle}</small>}</button>
-    {cell(library,row)}
-    {cell(history,row)}
     <button className="member-more" aria-label={name+' 관리'} onClick={()=>setDetail(row.id)}>⋯</button>
    </div>
-   <div className="member-balances member-signup-info"><span>이름 {row.name||'미등록'}</span><span>로그인 이메일 {row.withdrawn_at&&row.released_email?row.released_email:row.email}</span><div className="actions">휴대폰 {cell(phone,row)}</div></div>
-   {cell(columns.find(c=>c.key==='sharedCredits')!,row)}
+   <dl className="member-contact">
+    <dt>이름</dt><dd>{row.name||'미등록'}</dd>
+    <dt>로그인 이메일</dt><dd>{row.withdrawn_at&&row.released_email?row.released_email:row.email}</dd>
+    <dt>휴대폰</dt><dd>{cell(phone,row)}</dd>
+   </dl>
    <div className="member-balances">{row.creator?'크리에이터':'일반회원'} · 콩 {row.spendableBeans?.toLocaleString('ko-KR')??'–'} · 이용권 {row.aiPhotoBalance?.remaining??'–'}장</div>
+   <div className="member-credit-row">{cell(columns.find(c=>c.key==='sharedCredits')!,row)}</div>
+   <div className="member-shortcuts">{cell(library,row)}{cell(history,row)}</div>
   </li>;
  })}</ul>{selected&&<ConfirmDialog title={(selected.creator?.display_name||selected.nickname)+' 회원 관리'} onCancel={()=>setDetail(null)}>
   <dl className="member-detail">{columns.filter(c=>c!==favorite&&c!==library&&c!==history).map(c=><div key={c.key}><dt>{c.label}</dt><dd>{cell(c,selected)}</dd></div>)}</dl>

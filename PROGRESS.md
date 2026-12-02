@@ -1289,3 +1289,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-01 회원 목록 PC·모바일에 사진·영상 공용 잔액 및 권한별 지급 버튼 추가. 지급량·유효일·내부 사유와 예상 잔액 표시, 성공 후 목록 재조회. npm run typecheck, node --test tests/ai-credits.test.cjs 통과.
 
 2026-12-02 운영 회원 목록 PC·모바일, 잔액·지급 버튼·모달·성공 안내 용어를 AI 이용권으로 통일. 지급·차감 및 영상 접근 권한 유지. admin typecheck 및 이용권 테스트 3/3, git diff --check 확인. 릴리스 ai-ticket-label-1202.
+
+2026-12-03 회원·크리에이터 페이지 모바일 정렬. 검색·필터 같은 폭, 회원 이름과 더보기 전용 헤더, 연락처 2열, 잔액과 지급, 보관함·AI 사진 기록 분리. 운영 a9a5b86 기준. npm run typecheck, ai-credits 3건, git diff --check 통과. 로컬 Chrome에서 회원·크리에이터 API 대역으로 320/390/767px 정보·작업 버튼 정렬과 가로 넘침, 필터·상세 열기/닫기, 1280px 표 확인. 지급/개인정보 조회 미실행.
