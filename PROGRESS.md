@@ -1287,3 +1287,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 - 2026-11-30 08:51 KST 시계형 라이선스 상태 운영 릴리스. 15e1dfd / license-clock-r2-1130 exit 0. 실제 계약 저장은 실행하지 않음. 이 기능을 dev에도 반영 후 과거 dev/prod 분기로 배포 도구의 prod-only 옵션 사용.
 - 2026-11-30 운영 관리 사이드바 목록에서 빠졌던 AI 사진 프리셋을 AI 사진 체험 관리 다음에 연결. PC·모바일 공용 메뉴, 기존 members 조회 권한 적용.
 2026-12-01 회원 목록 PC·모바일에 사진·영상 공용 잔액 및 권한별 지급 버튼 추가. 지급량·유효일·내부 사유와 예상 잔액 표시, 성공 후 목록 재조회. npm run typecheck, node --test tests/ai-credits.test.cjs 통과.
+
+2026-12-02 운영 회원 목록 PC·모바일, 잔액·지급 버튼·모달·성공 안내 용어를 AI 이용권으로 통일. 지급·차감 및 영상 접근 권한 유지. admin typecheck 및 이용권 테스트 3/3, git diff --check 확인. 릴리스 ai-ticket-label-1202.

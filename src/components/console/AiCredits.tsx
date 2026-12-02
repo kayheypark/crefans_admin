@@ -84,9 +84,9 @@ export function SharedCreditsButton({memberId,name,balance,canSend,onChanged}:{m
    snackbar(r.message);setOpen(false);onChanged();
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
- return <div className="actions"><strong>공용 잔액 {balance==null?'미집계':balance+'장'}</strong>
-  {canSend&&<button type="button" onClick={()=>{setKey(newRequestId());setQty('1');setDays('30');setReason('');setError('');setOpen(true);}}>공용 이용권 지급</button>}
-  {open&&<ConfirmDialog title={name+' 공용 이용권 지급'} onCancel={()=>{if(!busy)setOpen(false);}}>
+ return <div className="actions"><strong>AI 이용권 잔액 {balance==null?'미집계':balance+'장'}</strong>
+  {canSend&&<button type="button" onClick={()=>{setKey(newRequestId());setQty('1');setDays('30');setReason('');setError('');setOpen(true);}}>AI 이용권 지급</button>}
+  {open&&<ConfirmDialog title={name+' AI 이용권 지급'} onCancel={()=>{if(!busy)setOpen(false);}}>
    <form className="editor" onSubmit={submit}>
     <p>사진과 영상에서 함께 사용하는 이용권입니다. 영상 편집 권한은 별도로 관리됩니다.</p>
     <p>현재 잔액 {balance==null?'미집계':balance+'장'}{balance!=null&&validCreditQuantity(Number(qty))&&` → 지급 후 ${balance+Number(qty)}장`}</p>
