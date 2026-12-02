@@ -20,6 +20,7 @@ test('sends to the member endpoint with requestId, after a confirmation that rep
 test('history lists grants with revoke for members.update; the member list shows the column for every member',()=>{
  assert.match(src,/\/ai-credits\/\$\{encodeURIComponent\(revoking\.id\)\}\/revoke`/);
  assert.match(src,/canUpdate&&g\.status==='granted'&&<button/);
- assert.match(console_,/key:'aiCredits',label:'AI 이용권'/);
+ assert.match(console_,/key:'aiCredits',label:'AI 사진 이용권'/);
+ assert.match(console_,/key:'sharedCredits',label:'AI 이용권'/);
  assert.match(console_,/<AiCreditsButton memberId=\{r\.id\} name=\{r\.creator\?\.display_name\|\|r\.nickname\} canUpdate=\{can\(admin,'members','update'\)\} onChanged=\{state.reload\}\/>/);
 });
