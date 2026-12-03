@@ -679,3 +679,16 @@ button.danger{color:var(--danger)}
 .signup-stats strong{font-size:24px;font-variant-numeric:tabular-nums}
 .signup-rows{max-height:22rem;overflow:auto}
 .signup-rows table{width:100%;min-width:0}
+
+.upload-album .album-tabs{display:flex;background:var(--soft,#eeedf4);border-radius:12px;padding:4px;max-width:420px}
+.album-tabs button{flex:1;border:0;background:transparent;border-radius:8px}
+.album-tabs button[aria-pressed=true]{background:var(--panel,#fff);color:var(--accent,#6458b7);box-shadow:0 1px 4px #17132320}
+.upload-album h2{font-size:16px;margin:22px 0 10px}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px}
+.album-grid button{min-width:0;display:block;padding:0;overflow:hidden;border-radius:10px;text-align:left}
+.album-grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--soft,#eee)}
+.album-grid small{display:block;padding:6px 8px}
+.album-original{width:100%;height:min(45dvh,400px);object-fit:contain;border-radius:10px;background:var(--soft,#eee)}
+.album-fields{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}.album-fields dd{margin:0;overflow-wrap:anywhere}
+.upload-album>.actions{margin-top:18px}
+@media(max-width:767px){.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

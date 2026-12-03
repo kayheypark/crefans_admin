@@ -3,6 +3,7 @@ const paths:Record<string,string[]>={
  'ai-presets':['M4 4h7v7H4z','M13 4h7v7h-7z','M4 13h7v7H4z','M13 13h7v7h-7z'],
  'x-downloads':['M12 3v12','M7 10l5 5 5-5','M4 19h16'],
  'ai-advisor':['M4 5h16v11H9l-5 4z','M8 9h8','M8 12h5'],
+ uploads:['M3 6h18v14H3z','M3 17l6-6 5 5 3-3 4 4','M6 3h12'],
  'ai-trials':['M4 5h11v14H4z','M7 9h5','M7 13h5','M18 8v8','M15.5 12H20.5'],
  'ai-photo':['M4 6h16v13H4z','M4 16l5-5 4 4 3-3 4 4','M17 3l.7 1.6L19.3 5.3 17.7 6 17 7.6 16.3 6 14.7 5.3 16.3 4.6z'],
  traffic:['M4 20h16','M6 16l4-5 3 3 5-7','M15 7h3v3'],
