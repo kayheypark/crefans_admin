@@ -1295,3 +1295,8 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-03 10:02 KST 회원 프로필 카드 운영 배포 member-profile-1203. API 0f11730 및 admin e9236db 릴리스 exit 0, 운영 콘솔 CSS 새 카드 열·아바타 토큰 확인, 회원 목록 비인증 HTTP 401. 실회원 사진 열람 미실행.
 2026-12-03 운영 대시보드에 overview 조회 권한용 날짜별 회원가입 카드 추가. 기준일 및 최근 7·30·90일, KST 부분 집계, 막대·일별 표. 사용자 조사 기준 https://support.google.com/analytics/answer/13412290 (12/03 확인). npm run typecheck 및 Chrome API 대역 390/1280px 기간 전환·기준일 변경·행 수·가로 넘침 검사 exit 0. 배포 전.
 2026-12-03 KST 운영 daily-signups-r3-1203. API d234607, admin cdfb7a8 배포 exit 0. 초기 OpenAPI 계약 누락으로 일시 502·롤백 후 수정, 배포 이미지에서 buildPlatformOpenApi 검사 통과. 최종 운영 DB 7/30/90일 총합과 오늘 count 독립 대조 통과. 비인증 HTTP 401, 운영 대시보드 CSS 확인. 로그인된 운영자 화면 육안검사는 미실행.
+
+## 2026-12-03 상점 월 구독권 유효기간
+
+- 이용권 상품 목록과 등록·수정 화면에서 구독형을 ‘결제일부터 다음 결제 시각 전까지’로 표시한다. 운영자가 횟수형을 선택하면 설정한 일수를 입력하고 확인할 수 있다. 기존 API와의 호환용 숫자 30은 구독 저장 요청 본문에만 전달한다.
+- origin/prod 기반 작업본에서 npm run typecheck, node --test tests/ai-shop.test.cjs (3/3), 실제 ShopProducts의 React 서버 렌더링(월 구독과 365일 횟수형 비교), git diff --check 종료 0. 운영 데이터 변경·배포 없음.
