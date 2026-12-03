@@ -1282,3 +1282,7 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 
 - 2026-11-30 08:51 KST 시계형 라이선스 상태 운영 릴리스. 15e1dfd / license-clock-r2-1130 exit 0. 실제 계약 저장은 실행하지 않음. 이 기능을 dev에도 반영 후 과거 dev/prod 분기로 배포 도구의 prod-only 옵션 사용.
 - 2026-11-30 운영 관리 사이드바 목록에서 빠졌던 AI 사진 프리셋을 AI 사진 체험 관리 다음에 연결. PC·모바일 공용 메뉴, 기존 members 조회 권한 적용.
+## 2026-12-03 상점 월 구독권 유효기간
+
+- 이용권 상품 목록과 등록·수정 화면에서 구독형을 ‘결제일부터 다음 결제 시각 전까지’로 표시한다. 운영자가 횟수형을 선택하면 설정한 일수를 입력하고 확인할 수 있다. 기존 API와의 호환용 숫자 30은 구독 저장 요청 본문에만 전달한다.
+- origin/prod 기반 작업본에서 npm run typecheck, node --test tests/ai-shop.test.cjs (3/3), 실제 ShopProducts의 React 서버 렌더링(월 구독과 365일 횟수형 비교), git diff --check 종료 0. 운영 데이터 변경·배포 없음.

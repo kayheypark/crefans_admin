@@ -1,8 +1,8 @@
-// AI 이용권 상품 (2026-11-16): 1회 단가 원가 하한 98원·정수, 구독형 30일 고정이 저장 가능 조건에 연결되는지.
+// AI 이용권 상품 (2026-11-16): 1회 단가 원가 하한 98원·정수, 횟수형과 월 구독의 기간 표시·저장 조건을 확인한다.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const code=ts.transpileModule(fs.readFileSync('src/lib/ai-shop.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 const loaded={exports:{}};new Function('module','exports',code)(loaded,loaded.exports);
-const {unitPriceCheck,MIN_UNIT_PRICE,SUBSCRIPTION_DAYS,KIND_LABELS}=loaded.exports;
+const {unitPriceCheck,MIN_UNIT_PRICE,LEGACY_SUBSCRIPTION_DAYS,SUBSCRIPTION_PERIOD,KIND_LABELS}=loaded.exports;
 const products=fs.readFileSync('src/components/console/ShopProducts.tsx','utf8');
 
 test('unit price is amount/quantity with the 98 won floor and whole-won rule',()=>{
@@ -17,14 +17,17 @@ test('unit price is amount/quantity with the 98 won floor and whole-won rule',()
 
 test('kind labels match the server contract',()=>{
  assert.deepEqual(KIND_LABELS,{pack:'AI 이용권 횟수형',subscription:'AI 이용권 구독형'});
- assert.equal(SUBSCRIPTION_DAYS,30);
+ assert.equal(LEGACY_SUBSCRIPTION_DAYS,30);
+ assert.equal(SUBSCRIPTION_PERIOD,'결제일부터 다음 결제 시각 전까지');
 });
 
 test('save is disabled by the same rules and 98 is defined only once',()=>{
  const valid=products.match(/const valid=[^;]+;/)[0];
  assert.match(valid,/!unitPriceCheck\(edit\.amount,edit\.quantity\)\.warning/);
- assert.match(valid,/edit\.kind!=='subscription'\|\|edit\.validityDays===SUBSCRIPTION_DAYS/);
+ assert.match(valid,/edit\.kind==='subscription'\|\|\(Number\.isSafeInteger\(edit\.validityDays\)/);
  assert.match(products,/type="submit" className="primary" disabled=\{!valid\|\|busy\}/);
- assert.match(products,/disabled=\{busy\|\|edit\.kind==='subscription'\}/);
+ assert.match(products,/product\.kind==='subscription'\?SUBSCRIPTION_PERIOD:/);
+ assert.match(products,/readOnly value=\{SUBSCRIPTION_PERIOD\}/);
+ assert.match(products,/edit\.kind==='subscription'\?\{\.\.\.body,validityDays:LEGACY_SUBSCRIPTION_DAYS\}:body/);
  assert.doesNotMatch(products,/\b98\b/);
 });
