@@ -1,4 +1,5 @@
 'use client';
+import {Avatar} from '../ui/Avatar';
 import {TotalRow,totalUnit} from './TotalRow';
 import {EmptyState} from './EmptyState';
 import {ReservedHandles} from './ReservedHandles';
@@ -136,11 +137,14 @@ function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<
  return <><p className="member-total">전체 합계 {totalUnit(count,"명")} · {sums?.spendableBeans} · {sums?.aiCredits}</p><ul className="member-mobile-list">{rows.map(row=>{
   const name=row.creator?.display_name||row.nickname;
   const handle=row.creator?.handle||row.preferred_username;
+  const photo=row.enabled&&!row.withdrawn_at&&(row.creator?.avatar||row.picture);
+  const src=typeof photo==='string'?(photo.startsWith('/')&&!photo.startsWith('//')?frontOrigin(window.location.hostname)+photo:/^https?:\/\//i.test(photo)?photo:undefined):undefined;
   return <li key={row.id}>
    <div className="member-mobile-line">
-    {cell(favorite,row)}
+    <Avatar src={src} name={name} size={40}/>
     <button className="member-identity" onClick={()=>setDetail(row.id)}><strong>{name}</strong>{handle&&<small>@{handle}</small>}</button>
-    <button className="member-more" aria-label={name+' 관리'} onClick={()=>setDetail(row.id)}>⋯</button>
+    {cell(favorite,row)}
+    <button className="member-more" aria-label={name+' 더보기'} onClick={()=>setDetail(row.id)}>더보기</button>
    </div>
    <dl className="member-contact">
     <dt>이름</dt><dd>{row.name||'미등록'}</dd>
