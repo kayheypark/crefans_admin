@@ -1291,3 +1291,8 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 
 - 상품과 주문 내역에 ‘개별 구매’와 ‘월 구독’을 표시한다. 365일권은 등록·구매 시 정한 상품 기간을 유지한다. 주문 목록·상세에서 각 주문의 미사용 수량과 실제 만료 시각(한국 시간)을 확인한다. 무상 운영 지급도 별도로 표시한다.
 - 15:36 KST 423a64c 기반 미커밋 후보에서 npm run typecheck, node --test tests/ai-shop.test.cjs(4/4), git diff --check 종료 0. TZ=America/Los_Angeles node /tmp/cf-shop-dual-products-orders.test.cjs 실제 Shop 컴포넌트 렌더에서 365일 상품·월 구독 상품, 동시 보유 주문들의 만료/수량, 주문 상세 확인. 운영 데이터 변경·배포 없음.
+
+## 2026-12-03 개별 구매 이용권 90일 제한
+
+- 개별 구매 상품 등록의 기본값과 등록·수정 상한을 90일로 설정했다. 기존 구독 주기와 주문에 기록한 만료일은 유지한다.
+- 15:40 KST, 5e53626 기반 미커밋 후보에서 npm run typecheck, node --test tests/ai-shop.test.cjs(5/5), git diff --check 통과. TZ=America/Los_Angeles node /tmp/cf-shop-pack90-admin-1203.cjs로 실제 ShopProducts 폼 렌더에서 1·30·90일 허용, 0·91·365일 저장 비활성, 월 구독 문구를 확인했다(7/7). 이전 커밋에서 같은 검사는 90일 상한 누락으로 종료 1. 운영 변경 없음.

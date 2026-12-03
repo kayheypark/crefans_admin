@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const code=ts.transpileModule(fs.readFileSync('src/lib/ai-shop.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 const loaded={exports:{}};new Function('module','exports',code)(loaded,loaded.exports);
-const {unitPriceCheck,MIN_UNIT_PRICE,LEGACY_SUBSCRIPTION_DAYS,SUBSCRIPTION_PERIOD,KIND_LABELS,orderSourceLabel}=loaded.exports;
+const {unitPriceCheck,MIN_UNIT_PRICE,MAX_PACK_VALIDITY_DAYS,LEGACY_SUBSCRIPTION_DAYS,SUBSCRIPTION_PERIOD,KIND_LABELS,orderSourceLabel}=loaded.exports;
 const products=fs.readFileSync('src/components/console/ShopProducts.tsx','utf8');
 
 test('unit price is amount/quantity with the 98 won floor and whole-won rule',()=>{
@@ -19,6 +19,13 @@ test('kind labels match the server contract',()=>{
  assert.deepEqual(KIND_LABELS,{pack:'개별 구매',subscription:'월 구독'});
  assert.equal(LEGACY_SUBSCRIPTION_DAYS,30);
  assert.equal(SUBSCRIPTION_PERIOD,'결제일부터 다음 결제 시각 전까지');
+});
+
+test('individual purchase defaults to 90 days and applies the same cap to the input and save button',()=>{
+ assert.equal(MAX_PACK_VALIDITY_DAYS,90);
+ assert.match(products,/const blank:ShopProductDraft=.+validityDays:MAX_PACK_VALIDITY_DAYS/);
+ assert.match(products,/min=\{1\} max=\{MAX_PACK_VALIDITY_DAYS\}/);
+ assert.match(products,/edit\.validityDays>0&&edit\.validityDays<=MAX_PACK_VALIDITY_DAYS/);
 });
 
 test('each order label follows its own funding source',()=>{
