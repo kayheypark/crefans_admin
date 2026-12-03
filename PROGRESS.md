@@ -1296,3 +1296,5 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 
 - 개별 구매 상품 등록의 기본값과 등록·수정 상한을 90일로 설정했다. 기존 구독 주기와 주문에 기록한 만료일은 유지한다.
 - 15:40 KST, 5e53626 기반 미커밋 후보에서 npm run typecheck, node --test tests/ai-shop.test.cjs(5/5), git diff --check 통과. TZ=America/Los_Angeles node /tmp/cf-shop-pack90-admin-1203.cjs로 실제 ShopProducts 폼 렌더에서 1·30·90일 허용, 0·91·365일 저장 비활성, 월 구독 문구를 확인했다(7/7). 이전 커밋에서 같은 검사는 90일 상한 누락으로 종료 1. 운영 변경 없음.
+
+2026-12-03 · 공지·FAQ 관리에서 공지만 띠배너 노출을 제어. 게시 여부와 독립, 체크된 공지 중 최근 수정 1건만 피드에 본문까지 공개, 초안은 공지 목록 제외. 마이그레이션은 현재 최신 게시 공지 1건 체크. 격리 MySQL에서 API 등록/수정, 비공개 해제, FAQ 제외, 빈 상태 검증.
