@@ -54,6 +54,24 @@ function TicketsDialog({grant,canUpdate,onClose,onChanged}:{grant:Grant;canUpdat
  </div>}</ConfirmDialog>;
 }
 
+function GuestDailyCap({canUpdate}:{canUpdate:boolean}){
+ const path='/admin/ai-photo-guest-quota',state=useData<{limit:number;used:number}>(path),snackbar=useSnackbar();
+ const [draft,setDraft]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const value=draft??String(state.data?.limit??''),limit=Number(value);
+ const valid=/^\d+$/.test(value)&&Number.isSafeInteger(limit)&&limit<=2147483647;
+ async function save(e:React.FormEvent){
+  e.preventDefault();if(!canUpdate||!valid||busy||state.loading)return;
+  setBusy(true);setError('');
+  try{await api(path,{limit},'PUT');setDraft(null);state.reload();snackbar('비회원 하루 생성 한도를 저장했어요.');}
+  catch(err){setError((err as Error).message);}finally{setBusy(false);}
+ }
+ return <section id="guest-daily-cap"><h2>비회원 하루 최대 생성량</h2><State {...state}/>{state.data&&<>
+  <p>오늘 사용 {state.data.used.toLocaleString()}회 / 한도 {state.data.limit.toLocaleString()}회</p>
+  {canUpdate&&<form className="filters" onSubmit={save}><label>하루 한도(회)<input type="number" inputMode="numeric" list="guest-cap-options" required min="0" max="2147483647" step="1" value={value} disabled={busy||state.loading} onChange={e=>setDraft(e.target.value)}/></label><datalist id="guest-cap-options">{[0,50,100,200,300,500,1000].map(n=><option key={n} value={n}/>)}</datalist><button className="primary" disabled={busy||state.loading||!valid||limit===state.data.limit}>저장</button></form>}
+  <p className="muted">모든 비회원의 합산 한도예요. 저장하면 다음 생성 요청부터 적용돼요. 0회는 즉시 마감이며, 사용량은 매일 오전 9시에 초기화돼요.</p>
+  {error&&<p role="alert" className="error">{error}</p>}</>}</section>;
+}
+
 export function AiPhotoGrants({canUpdate}:{canUpdate:boolean}){
  const [page,setPage]=useState(1),[search,setSearch]=useState(''),[draft,setDraft]=useState('');
  const state=useData<Page<Grant>&{dailyLimit:number;sums?:{used:number;tickets:number}}>(`/admin/ai-photo-grants?totals=1&page=${page}&search=${encodeURIComponent(search)}`),snackbar=useSnackbar();
@@ -69,6 +87,7 @@ export function AiPhotoGrants({canUpdate}:{canUpdate:boolean}){
  async function resetBatch(confirm:string){if(!resetScope||busy||!validReason(reason))return;setBusy(true);setError('');
   try{const r=await api<{message:string}>('/admin/ai-photo-grants/quota-reset',{scope:resetScope.scope,reason:reason.trim(),confirm});setResetScope(null);state.reload();snackbar(r.message);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  return <section className="ai-photo-grants">
+  <GuestDailyCap canUpdate={canUpdate}/>
   <p className="notice">AI 사진 편집 허용 이력과 오늘 체험 횟수를 관리합니다. 일괄 초기화는 선택한 대상 전체에 적용됩니다.</p>
   <form className="filters" onSubmit={e=>{e.preventDefault();setSearch(draft);setPage(1);}}><label>크리에이터·사유 검색<input value={draft} maxLength={100} placeholder="핸들, 활동명 또는 허용 사유" onChange={e=>setDraft(e.target.value)}/></label><button type="submit">검색</button>{canUpdate&&<>{RESET_SCOPES.map((scope,index)=><button key={scope.scope} type="button" className={index===0?'toolbar-end':undefined} onClick={()=>{setResetScope(scope);setReason('');setError('');}}>{scope.label}</button>)}<button type="button" className="primary" onClick={()=>{setAdding({handle:'',reason:''});setError('');}}>크리에이터 허용</button></>}</form>
   <State {...state}/>{state.data&&<>{state.data.items.length?<div className="table-wrap"><table><thead><tr><th>크리에이터</th><th>활동명</th><th>허용 사유</th><th>허용한 운영자</th><th>허용일</th><th>오늘 사용</th><th>리셋권</th><th>관리</th></tr></thead><tbody><TotalRow count={state.data.total} cells={[null,null,null,null,totalUnit(state.data.sums?.used,"회"),totalUnit(state.data.sums?.tickets,"장")]}/>{state.data.items.map(g=><tr key={g.creatorId}><td><strong>{name(g)}</strong>{!g.creatorActive&&<span className="muted"> (비활성)</span>}</td><td>{g.displayName||'없음'}</td><td className="handle-reason">{g.reason}</td><td>{g.grantedByName||'알 수 없음'}</td><td>{date(g.createdAt)}</td><td>{g.usedToday}/{state.data!.dailyLimit}회<small className="muted"> 남음 {g.remaining}</small></td><td>{g.resetTickets}장</td><td><div className="actions"><button type="button" onClick={()=>setHistory(g)}>이력</button><button type="button" onClick={()=>setTicketsFor(g)}>리셋권</button>{canUpdate&&<button type="button" disabled={state.loading||g.usedToday<=0} title={g.usedToday<=0?'오늘 사용한 횟수가 없습니다':undefined} onClick={()=>{setResetting(g);setReason('');setError('');}}>횟수 초기화</button>}{canUpdate&&<button type="button" disabled={state.loading} onClick={()=>{setRevoking(g);setReason('');setError('');}}>해제</button>}</div></td></tr>)}</tbody></table></div>:<EmptyState>{search?'검색 결과가 없습니다.':'아직 허용한 크리에이터가 없습니다.'}</EmptyState>}<Pager data={state.data} page={page} onChange={setPage} disabled={state.loading}/></>}
