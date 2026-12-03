@@ -1300,3 +1300,8 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 - 이용권 상품 목록과 등록·수정 화면에서 구독형을 ‘결제일부터 다음 결제 시각 전까지’로 표시한다. 운영자가 횟수형을 선택하면 설정한 일수를 입력하고 확인할 수 있다. 기존 API와의 호환용 숫자 30은 구독 저장 요청 본문에만 전달한다.
 - origin/prod 기반 작업본에서 npm run typecheck, node --test tests/ai-shop.test.cjs (3/3), 실제 ShopProducts의 React 서버 렌더링(월 구독과 365일 횟수형 비교), git diff --check 종료 0. 운영 데이터 변경·배포 없음.
+
+## 2026-12-03 상점 개별 구매와 월 구독 구분
+
+- 상품과 주문 내역에 ‘개별 구매’와 ‘월 구독’을 표시한다. 365일권은 등록·구매 시 정한 상품 기간을 유지한다. 주문 목록·상세에서 각 주문의 미사용 수량과 실제 만료 시각(한국 시간)을 확인한다. 무상 운영 지급도 별도로 표시한다.
+- 15:36 KST 423a64c 기반 미커밋 후보에서 npm run typecheck, node --test tests/ai-shop.test.cjs(4/4), git diff --check 종료 0. TZ=America/Los_Angeles node /tmp/cf-shop-dual-products-orders.test.cjs 실제 Shop 컴포넌트 렌더에서 365일 상품·월 구독 상품, 동시 보유 주문들의 만료/수량, 주문 상세 확인. 운영 데이터 변경·배포 없음.
