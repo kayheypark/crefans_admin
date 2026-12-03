@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const code=ts.transpileModule(fs.readFileSync('src/lib/ai-shop.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 const loaded={exports:{}};new Function('module','exports',code)(loaded,loaded.exports);
-const {unitPriceCheck,MIN_UNIT_PRICE,LEGACY_SUBSCRIPTION_DAYS,SUBSCRIPTION_PERIOD,KIND_LABELS}=loaded.exports;
+const {unitPriceCheck,MIN_UNIT_PRICE,LEGACY_SUBSCRIPTION_DAYS,SUBSCRIPTION_PERIOD,KIND_LABELS,orderSourceLabel}=loaded.exports;
 const products=fs.readFileSync('src/components/console/ShopProducts.tsx','utf8');
 
 test('unit price is amount/quantity with the 98 won floor and whole-won rule',()=>{
@@ -16,9 +16,19 @@ test('unit price is amount/quantity with the 98 won floor and whole-won rule',()
 });
 
 test('kind labels match the server contract',()=>{
- assert.deepEqual(KIND_LABELS,{pack:'AI 이용권 횟수형',subscription:'AI 이용권 구독형'});
+ assert.deepEqual(KIND_LABELS,{pack:'개별 구매',subscription:'월 구독'});
  assert.equal(LEGACY_SUBSCRIPTION_DAYS,30);
  assert.equal(SUBSCRIPTION_PERIOD,'결제일부터 다음 결제 시각 전까지');
+});
+
+test('each order label follows its own funding source',()=>{
+ for(const method of ['card','bank_transfer']){
+  assert.equal(orderSourceLabel({amount:1900,subscription:false,method,environment:'test'}),'개별 구매');
+ }
+ assert.equal(orderSourceLabel({amount:1900,subscription:true,method:'card',environment:'live'}),'월 구독');
+ assert.equal(orderSourceLabel({amount:0,subscription:false,method:'card',environment:'admin'}),'운영 지급');
+ assert.equal(orderSourceLabel({amount:0,subscription:false,method:'card',environment:'live'}),'무상 지급');
+ assert.equal(orderSourceLabel({amount:1900,subscription:false,method:'admin_grant',environment:'live'}),'운영 지급');
 });
 
 test('save is disabled by the same rules and 98 is defined only once',()=>{
