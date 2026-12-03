@@ -1294,3 +1294,4 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-03 모바일 회원 카드는 항상 펼침. 이름·활동명 줄바꿈, 글자 더보기와 실제 프로필 적용. 사용자 프론트 Avatar/색상 재사용. typecheck 성공. Chrome 목록 API 대역 320/390/767/1280 검증, 가상 프로필 파일 decode·기본 아바타·상세 열기/닫기 확인. 운영 반영 전.
 2026-12-03 10:02 KST 회원 프로필 카드 운영 배포 member-profile-1203. API 0f11730 및 admin e9236db 릴리스 exit 0, 운영 콘솔 CSS 새 카드 열·아바타 토큰 확인, 회원 목록 비인증 HTTP 401. 실회원 사진 열람 미실행.
 2026-12-03 운영 대시보드에 overview 조회 권한용 날짜별 회원가입 카드 추가. 기준일 및 최근 7·30·90일, KST 부분 집계, 막대·일별 표. 사용자 조사 기준 https://support.google.com/analytics/answer/13412290 (12/03 확인). npm run typecheck 및 Chrome API 대역 390/1280px 기간 전환·기준일 변경·행 수·가로 넘침 검사 exit 0. 배포 전.
+2026-12-03 KST 운영 daily-signups-r3-1203. API d234607, admin cdfb7a8 배포 exit 0. 초기 OpenAPI 계약 누락으로 일시 502·롤백 후 수정, 배포 이미지에서 buildPlatformOpenApi 검사 통과. 최종 운영 DB 7/30/90일 총합과 오늘 count 독립 대조 통과. 비인증 HTTP 401, 운영 대시보드 CSS 확인. 로그인된 운영자 화면 육안검사는 미실행.
