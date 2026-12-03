@@ -672,3 +672,10 @@ button.danger{color:var(--danger)}
  .members-panel :is(.member-shortcuts,.member-credit-row,.member-contact) button{min-height:36px}
  .members-panel .member-filters :is(input,select){width:100%;min-width:0}
 }
+
+.signup-stats{display:flex;flex-wrap:wrap;gap:32px;margin-top:16px}
+.signup-stats span,.signup-stats strong{display:block}
+.signup-stats span{color:var(--text-2);font-size:13px}
+.signup-stats strong{font-size:24px;font-variant-numeric:tabular-nums}
+.signup-rows{max-height:22rem;overflow:auto}
+.signup-rows table{width:100%;min-width:0}
