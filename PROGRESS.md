@@ -1348,3 +1348,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-04 회원별 이용권 출처 상세 디자인 시안(미구현). ~/Pictures/crefans-console-credit-design/preview.html 및 preview.png. 모바일 390px, Chromium 2x PNG 780×1214. 예시 잔액 8+3+1+2+2+1=17. 운영 보상 잔액은 아직 가입·공유·게임별 잔여량 분리를 검증하지 않음.
 2026-12-04 회원 카드 확장 시안. ~/Pictures/crefans-console-credit-design/member-overview.html 및 PNG. 가상 회원 연락처·최근 로그인(KST)·누적 횟수와 이전 잔액 분해를 한 카드에 배치. Chromium 390px 항목 존재·가로 넘침 없음 확인. 디자인만, 배포 없음.
 2026-12-04 회원 카드 시안에 보관함·AI 이용 기록 바로가기 추가. ~/Pictures/crefans-console-credit-design/member-activity.html 및 PNG. Chromium 390px에서 두 버튼 같은 행, 가로 넘침 없음 확인. 디자인 시안.
+
+2026-12-04 14:38 KST 회원 카드 운영 배포 member-card-1204. API 835d94c / admin 8a46a1d. 양쪽 배포 exit 0, devbox 복구본 수거 및 finalize 완료. python3 /tmp/member-card-db.py 운영 조회 20행 합계 검사 exit 0. node /tmp/member-card-mobile-verify.cjs 운영 웹 390px 샘플 API 응답으로 기본 잔여·로그인 횟수·보관함/AI 사진 이용 기록 모달과 회원별 요청 검사 exit 0. 상세 데이터 조회 성공 여부는 해당 화면 검사 범위 밖.
