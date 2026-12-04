@@ -162,7 +162,7 @@ const ViewerContext=createContext<(media:string)=>void>(()=>{});
 export function Thumb({trial,media,label,deleted,concealed=false}:{trial:string;media:string;label:string;deleted?:boolean;concealed?:boolean}){
  const open=useContext(ViewerContext),url=photoUrl(trial,media);
  // eslint-disable-next-line @next/next/no-img-element -- authenticated admin route, not an optimizable public image
- return <figure className="ai-trial-photo">{deleted?<div className="ai-trial-gone">삭제됨</div>:concealed?<button type="button" onClick={()=>open(media)}>사진 보기</button>:<button type="button" className="ai-trial-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={url} alt={label} loading="lazy"/></button>}<figcaption>{label}</figcaption></figure>;
+ return <figure className="ai-trial-photo">{deleted?<div className="ai-trial-gone">삭제됨</div>:concealed?<button type="button" onClick={()=>open(media)}>사진 보기</button>:<button type="button" className="ai-trial-thumb" aria-label={`${label} 크게 보기`} onClick={()=>open(media)}><img src={url+'?view=thumbnail'} alt={label} loading="lazy"/></button>}<figcaption>{label}</figcaption></figure>;
 }
 /** Slide index shown by a horizontal scroll-snap strip (each slide is one strip width). */
 export function slideAt(scrollLeft:number,width:number,count:number){return width>0?Math.max(0,Math.min(count-1,Math.round(scrollLeft/width))):0;}
@@ -188,7 +188,7 @@ export function PhotoViewer({photos,index,onIndex,onClose}:{photos:Viewer[];inde
    onTouchStart={()=>{target.current=null;}} onWheel={()=>{target.current=null;}}>
    {photos.map((p,i)=><div key={p.media} className="ai-trial-viewer-slide" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
     {/* eslint-disable-next-line @next/next/no-img-element -- authenticated admin route */}
-    <img src={p.url} alt={p.label} draggable={false} loading={Math.abs(i-index)<=1?'eager':'lazy'}/>
+    {i===index&&<img src={p.url} alt={p.label} draggable={false}/>}
    </div>)}
   </div>
   <p><span>{photo.label}</span>{photos.length>1&&<span className="ai-trial-viewer-count" aria-live="polite"> · {index+1} / {photos.length}</span>}</p>

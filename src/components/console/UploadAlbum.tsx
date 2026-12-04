@@ -28,7 +28,7 @@ export function UploadAlbum(){
   {data&&groups.size===0&&<EmptyState>직접 올린 사진이 없습니다.</EmptyState>}
   {Array.from(groups,([key,photos])=><section key={key}><h2>{photos[0].trialId?'체험 '+key.replace(/^guest:/,'').slice(0,8):'회원 '+(photos[0].nickname||key)}</h2>
    <div className="album-grid">{photos.map(photo=><button key={photo.id} onClick={()=>select(photo)} aria-label={(photo.nickname||'비회원')+' 업로드 상세 '+time.format(new Date(photo.at))}>
-    <img loading="lazy" src={imageUrl(photo)} alt=""/><small>{photo.trialId?'비회원':'회원'} · {time.format(new Date(photo.at))}</small>
+    <img loading="lazy" src={imageUrl(photo)+'?view=thumbnail'} alt=""/><small>{photo.trialId?'비회원':'회원'} · {time.format(new Date(photo.at))}</small>
    </button>)}</div></section>)}
   {data&&pages>1&&<div className="actions"><button disabled={state.loading||page===1} onClick={()=>setPage(page-1)}>이전</button><span>{page} / {pages}</span><button disabled={state.loading||page>=pages} onClick={()=>setPage(page+1)}>다음</button></div>}
   {selected&&<ConfirmDialog title="업로드 상세" onCancel={()=>select(null)}>
