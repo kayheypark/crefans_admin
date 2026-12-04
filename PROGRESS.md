@@ -1342,3 +1342,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-04 회원 관리 이용권 표시. origin/prod f5700ab 기반. 사진 총량과 무료·보상·공용 구성, 공용 중 상점 구매·구독과 운영 지급 표시. 미집계 폴백과 지급 버튼 구분. npm run typecheck, node --test tests/ai-credits.test.cjs(3/3), git diff --check 종료 0. 로컬 검증, 운영 배포 전.
 
 2026-12-04 회원 관리 모달 공용 잔액 옆 상점 구매 이력 추가. shop.view 보유자만 회원별 승인된 결제·환불 내역을 20건씩 조회. npm run typecheck, node --test tests/ai-credits.test.cjs 3/3 종료 0. 운영 배포 전.
+
+2026-12-04 14:26 KST member-credits-1204 운영 배포. API 02aae41, 콘솔 58e189c, 배포 로그 exit=0 및 devbox 복구본 finalize 완료. 운영 회원 원장 읽기 전용 대조(소유자·공용세부·사진총량), 비로그인 HTTP 401 확인. 운영 웹 390px + 회원 데이터 대역으로 회원 상세→구매 이력·금액·닫기·권한 없는 버튼 숨김 PASS. 개발 브랜치 반영 별도.
