@@ -1332,3 +1332,4 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 ## 2026-12-04 비회원 생성 한도 예상 원가
 - /console/ai-photo#guest-daily-cap 입력값으로 하루·30일 전량 사용 시 원화를 표시. 조회 권한만 있으면 저장된 한도를 표시. 단가 124원은 12월 4일 09:00~11:43 KST 비회원 성공 11건의 추정 원가 $1.037과 1,320원/USD 기준의 반올림값. 고정 참고 단가이며 실청구 집계는 아님.
 - 운영 코드 817eff6 기준 src/components/console/AiPhotoGrants.tsx 변경. 로컬 npm run typecheck, git diff --check 종료 0. React DOM 서버 렌더링 + 모의 조회값 200/300/0/-1 × 수정/조회 권한 총 8건 통과. 브라우저·운영 배포 미실행.
+- 2026-12-04 11:53 KST 운영 배포 완료. admin guest-cost-1204 (7cdac7b), release exit 0, 콘솔·API·피드 HTTP 200. node /tmp/guest-cost-console1204.cjs 종료 0. 운영 모바일 UI와 모의 관리자 API로 200·300·0회와 빈 입력, 저장 요청 0건 확인.
