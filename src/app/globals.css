@@ -692,3 +692,13 @@ button.danger{color:var(--danger)}
 .album-fields{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}.album-fields dd{margin:0;overflow-wrap:anywhere}
 .upload-album>.actions{margin-top:18px}
 @media(max-width:767px){.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.members-panel .member-logins{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;background:#f5f7fa;border-radius:10px;padding:10px 12px}
+.member-logins small,.member-card-credits small{color:var(--text-2);font-size:12px}
+.member-logins b{display:block;font-size:13px;margin-top:4px}
+.member-logins>div+div{border-left:1px solid #dce2ea;padding-left:12px}
+.member-card-credits .credit-head{display:flex;justify-content:space-between;align-items:center;background:#edf3ff;color:#284bb1;border-radius:10px;padding:10px 12px;font-weight:650}
+.member-card-credits .credit-head strong{font-size:23px}
+.member-card-credits dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 2px}
+.member-card-credits dd{margin:0;text-align:right;font-weight:600}
+.members-panel .member-credit-row>.actions>span:first-child{display:none}

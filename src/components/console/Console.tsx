@@ -126,6 +126,25 @@ const UTM_INPUT='[A-Za-z0-9_.\\-]{1,40}';
 const utmQuery=(utm:{source:string;campaign:string})=>(utm.source?'&utmSource='+encodeURIComponent(utm.source):'')+(utm.campaign?'&utmCampaign='+encodeURIComponent(utm.campaign):'');
 type EntrySource={utmSource?:string;utmMedium?:string;utmCampaign?:string;utmContent?:string;landingPath?:string}|null|undefined;
 const entryLabel=(e:EntrySource)=>e?[e.utmSource,e.utmMedium,e.utmCampaign,e.utmContent].filter(Boolean).join(' · ')||e.landingPath||'-':'-';
+function MemberCardCredits({balance:b}:{balance:Row|null}){
+ if(!b)return <p>이용권 잔액 미집계</p>;
+ const rewards=b.rewardSources,shared=b.sharedSources;
+ const amount=(n:number|null|undefined)=>n==null?'구분 불가':n+'장';
+ return <div className="member-card-credits">
+  <div className="credit-head">사진 편집 가능 총량<strong>{b.remaining}장</strong></div>
+  <dl>
+   <dt>오늘 기본 제공</dt><dd>{b.freeRemaining}장 남음 / {b.dailyLimit}장</dd>
+   <dt>회원가입 보상</dt><dd>{amount(rewards?.signup)}</dd>
+   <dt>친구 공유 보상</dt><dd>{b.shareAttempts==null?'미집계':`오늘 도전 +${b.shareAttempts}회`}</dd>
+   <dt>게임 획득</dt><dd>{amount(rewards?.game)}</dd>
+   <dt>유료 이용권 <small>구매·구독</small></dt><dd>{amount(shared?.shop)}</dd>
+   <dt>운영자 지급</dt><dd>{amount(shared&&rewards?shared.admin+rewards.operator:shared?.admin)}{!rewards&&shared?' (공용)':''}</dd>
+   {!!rewards?.other&&<><dt>기타 사진 보상</dt><dd>{amount(rewards.other)}</dd></>}
+   {!rewards&&<><dt>출처 미구분 사진 보상</dt><dd>{amount(b.rewardRemaining)}</dd></>}
+   {!shared&&<><dt>출처 미구분 공용권</dt><dd>{amount(b.paidRemaining)}</dd></>}
+  </dl>
+ </div>;
+}
 function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<string,string>;rows:Row[];columns:Column[];mobile:boolean}){
  const [detail,setDetail]=useState<string|null>(null);
  if(!mobile)return <Table count={count} sums={sums} rows={rows} columns={columns}/>;
@@ -144,7 +163,7 @@ function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<
   return <li key={row.id}>
    <div className="member-mobile-line">
     <Avatar src={src} name={name} size={40}/>
-    <button className="member-identity" onClick={()=>setDetail(row.id)}><strong>{name}</strong>{handle&&<small>@{handle}</small>}</button>
+    <button className="member-identity" onClick={()=>setDetail(row.id)}><strong>{name}</strong><small>{row.creator?'크리에이터':'일반회원'}{handle?' · @'+handle:''} · {totalUnit(row.spendableBeans,'콩')}</small></button>
     {cell(favorite,row)}
     <button className="member-more" aria-label={name+' 더보기'} onClick={()=>setDetail(row.id)}>더보기</button>
    </div>
@@ -153,9 +172,11 @@ function MemberList({rows,columns,mobile,count,sums}:{count:number;sums?:Record<
     <dt>로그인 이메일</dt><dd>{row.withdrawn_at&&row.released_email?row.released_email:row.email}</dd>
     <dt>휴대폰</dt><dd>{cell(phone,row)}</dd>
    </dl>
-   <div className="member-balances">{row.creator?'크리에이터':'일반회원'} · 콩 {row.spendableBeans?.toLocaleString('ko-KR')??'–'} · 사진 편집 총 {row.aiPhotoBalance?.remaining??'–'}장</div>
-   <div className="member-credit-row">{cell(columns.find(c=>c.key==='sharedCredits')!,row)}</div>
+   <div className="member-logins"><div><small>최근 로그인 · 한국시간</small><b>{row.loginActivity?.last?date(row.loginActivity.last):'기록 없음'}</b></div><div><small>로그인 횟수 · 기록 기준</small><b>{row.loginActivity?row.loginActivity.count+'회':'미집계'}</b></div></div>
    <div className="member-shortcuts">{cell(library,row)}{cell(history,row)}</div>
+   <MemberCardCredits balance={row.aiPhotoBalance}/>
+   <div className="member-credit-row">{cell(columns.find(c=>c.key==='sharedCredits')!,row)}</div>
+
   </li>;
  })}</ul>{selected&&<ConfirmDialog title={(selected.creator?.display_name||selected.nickname)+' 회원 관리'} onCancel={()=>setDetail(null)}>
   <dl className="member-detail">{columns.filter(c=>c!==favorite&&c!==library&&c!==history).map(c=><div key={c.key}><dt>{c.label}</dt><dd>{cell(c,selected)}</dd></div>)}</dl>

@@ -1344,3 +1344,7 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-04 회원 관리 모달 공용 잔액 옆 상점 구매 이력 추가. shop.view 보유자만 회원별 승인된 결제·환불 내역을 20건씩 조회. npm run typecheck, node --test tests/ai-credits.test.cjs 3/3 종료 0. 운영 배포 전.
 
 2026-12-04 14:26 KST member-credits-1204 운영 배포. API 02aae41, 콘솔 58e189c, 배포 로그 exit=0 및 devbox 복구본 finalize 완료. 운영 회원 원장 읽기 전용 대조(소유자·공용세부·사진총량), 비로그인 HTTP 401 확인. 운영 웹 390px + 회원 데이터 대역으로 회원 상세→구매 이력·금액·닫기·권한 없는 버튼 숨김 PASS. 개발 브랜치 반영 별도.
+
+2026-12-04 회원별 이용권 출처 상세 디자인 시안(미구현). ~/Pictures/crefans-console-credit-design/preview.html 및 preview.png. 모바일 390px, Chromium 2x PNG 780×1214. 예시 잔액 8+3+1+2+2+1=17. 운영 보상 잔액은 아직 가입·공유·게임별 잔여량 분리를 검증하지 않음.
+2026-12-04 회원 카드 확장 시안. ~/Pictures/crefans-console-credit-design/member-overview.html 및 PNG. 가상 회원 연락처·최근 로그인(KST)·누적 횟수와 이전 잔액 분해를 한 카드에 배치. Chromium 390px 항목 존재·가로 넘침 없음 확인. 디자인만, 배포 없음.
+2026-12-04 회원 카드 시안에 보관함·AI 이용 기록 바로가기 추가. ~/Pictures/crefans-console-credit-design/member-activity.html 및 PNG. Chromium 390px에서 두 버튼 같은 행, 가로 넘침 없음 확인. 디자인 시안.
