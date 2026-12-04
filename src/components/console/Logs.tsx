@@ -1,7 +1,7 @@
 'use client';
 import {TotalRow} from './TotalRow';
 import {EmptyState} from './EmptyState';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useData,State} from './ConsoleData';
 import {ConfirmDialog} from './TypedConfirm';
 import {ConsoleIcon} from './ConsoleIcon';
@@ -9,7 +9,7 @@ type Attempt={status:'succeeded'|'failed'|'in_progress'|'unknown';selectedModel:
 type Log={aiAttempt?:Attempt;id:string;category:string;action:string;level:string;actorId:string|null;actorRole:string|null;ip:string|null;peerIp:string|null;requestId:string|null;jobId:string|null;entityId:string|null;sourceId:string|null;release:string;environment:string;status:number|null;durationMs:number|null;at:string;metadata:Record<string,unknown>};
 type Result={items:Log[];total:number;page:number;pageSize:number};
 type AiFailure={state:'available'|'expired'|'restricted'|'unavailable';outcome?:'failed'|'succeeded';count?:number;prompt?:string;options?:Record<string,unknown>;stage?:string;provider?:string;providerCode?:string;providerRequestId?:string;providerStatus?:number;errorCode?:string;expiresAt?:string};
-type Detail={aiAttempt?:Attempt|null;aiFailure?:AiFailure|null;event:Log;timeline:Log[];hasMore:boolean;delivery:{attempts:number;delivered_at:string|null;available_at:string;last_error_code:string|null}|null};
+type Detail={member?:{id:string;nickname:string}|null;aiAttempt?:Attempt|null;aiFailure?:AiFailure|null;event:Log;timeline:Log[];hasMore:boolean;delivery:{attempts:number;delivered_at:string|null;available_at:string;last_error_code:string|null}|null};
 const categories:Record<string,string>={request:'요청',error:'오류',auth:'인증·권한',admin:'관리자',finance:'결제·출금',mail:'메일',security:'보안',business:'서비스 활동',worker:'배치',client:'브라우저'};
 const levels:Record<string,string>={info:'정보',warning:'주의',error:'오류'};
 const date=(s:string)=>new Date(s).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
@@ -17,6 +17,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'num
 const initial=()=>({from:today(),to:today(),category:'',level:'',ip:'',requestId:'',actorId:'',entityId:'',jobId:'',action:'',aiAttempts:''});
 export function Logs(){
  const [draft,setDraft]=useState(initial),[filters,setFilters]=useState(initial),[page,setPage]=useState(1),[selected,setSelected]=useState<string|null>(null);
+ useEffect(()=>{const id=new URLSearchParams(window.location.search).get('event');if(id&&/^[a-f0-9-]{36}$/i.test(id))setSelected(id);},[]);
  const query=new URLSearchParams(Object.entries(filters).filter(([,v])=>v));query.set('page',String(page));const state=useData<Result>('/admin/logs?'+query);
  function change(key:keyof ReturnType<typeof initial>,value:string){setDraft(v=>({...v,[key]:value,...(key==='action'?{aiAttempts:''}:{})}));}
  return <section>
@@ -44,6 +45,7 @@ function LogDetail({id,onClose,onSelect}:{id:string;onClose:()=>void;onSelect:(i
 function LogDetailContent({id,onSelect}:{id:string;onSelect:(id:string)=>void}){
  const state=useData<Detail>('/admin/logs/'+encodeURIComponent(id)),row=state.data?.event;
  return <div className="log-detail" aria-busy={state.loading}><State {...state}/>{row&&<>
+ {state.data?.member&&<p><strong>{state.data.member.nickname}</strong> · 회원 ID {state.data.member.id}</p>}
  {state.data?.aiAttempt&&<AiAttemptContent attempt={state.data.aiAttempt}/>}
  {state.data?.aiFailure&&<AiFailureContent failure={state.data.aiFailure}/>}
  <dl className="log-properties">{[['시각',date(row.at)],['이벤트',row.action],['수준',levels[row.level]],['환경',row.environment],['배포 버전',row.release],['접속 IP',row.ip],['연결 IP',row.peerIp],['행위자 ID',row.actorId],['행위자 역할',row.actorRole],['요청 ID',row.requestId],['배치 실행 ID',row.jobId],['대상 ID',row.entityId],['로그 ID',row.id]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v||'없음'}</dd></div>)}</dl>
