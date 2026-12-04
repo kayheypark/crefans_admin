@@ -72,7 +72,28 @@ export function ResetFanAiQuotaButton({memberId,name,usedToday,onChanged}:{membe
  </>;
 }
 
-export function SharedCreditsButton({memberId,name,balance,sources,canSend,onChanged}:{memberId:string;name:string;balance:number|null;sources?:{shop:number;admin:number}|null;canSend:boolean;onChanged:()=>void}){
+type MemberPurchase={id:string;name:string;subscription:boolean;paidAt:string;quantity:number;amount:number;statusLabel:string;refundAmount:number|null};
+const purchaseTime=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'});
+
+function MemberPurchases({memberId,name,onClose}:{memberId:string;name:string;onClose:()=>void}){
+ const [page,setPage]=useState(1);
+ const state=useData<{page:number;hasNext:boolean;items:MemberPurchase[]}>(`/admin/shop/members/${encodeURIComponent(memberId)}/purchases?page=${page}`);
+ const data=state.data;
+ return <ConfirmDialog title={name+' · AI 이용권 구매 이력'} onCancel={onClose}>
+  <State {...state}/>
+  {data&&<>{data.items.length?<ul className="editor">{data.items.map(order=><li key={order.id}>
+   <strong>{order.name}</strong> · {order.subscription?'월 구독':'개별 구매'}
+   <div>{purchaseTime.format(new Date(order.paidAt))} 결제 · {order.amount.toLocaleString('ko-KR')}원 · {order.quantity}장</div>
+   <small>{order.statusLabel}{!!order.refundAmount&&` · 환불 금액 ${order.refundAmount.toLocaleString('ko-KR')}원`}</small>
+  </li>)}</ul>:<EmptyState>이 회원의 AI 이용권 구매 이력이 없습니다.</EmptyState>}
+  {(data.page>1||data.hasNext)&&<div className="actions"><button disabled={state.loading||data.page<=1} onClick={()=>setPage(data.page-1)}>이전</button>
+   <span>{data.page}페이지</span><button disabled={state.loading||!data.hasNext} onClick={()=>setPage(data.page+1)}>다음</button></div>}</>}
+  <DialogActions><button onClick={onClose}>닫기</button></DialogActions>
+ </ConfirmDialog>;
+}
+
+export function SharedCreditsButton({memberId,name,balance,sources,canViewPurchases,canSend,onChanged}:{memberId:string;name:string;balance:number|null;sources?:{shop:number;admin:number}|null;canViewPurchases:boolean;canSend:boolean;onChanged:()=>void}){
+ const [history,setHistory]=useState(false);
  const snackbar=useSnackbar();
  const [open,setOpen]=useState(false),[qty,setQty]=useState('1'),[days,setDays]=useState('30');
  const [reason,setReason]=useState(''),[key,setKey]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -85,6 +106,8 @@ export function SharedCreditsButton({memberId,name,balance,sources,canSend,onCha
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
  return <div className="actions"><span><strong>총량 중 공용 {balance==null?'미집계':balance+'장'}</strong><br/><small>{sources?`상점 구매·구독 ${sources.shop}장 + 운영자 지급 ${sources.admin}장`:'출처별 잔액 미집계'}</small></span>
+  {canViewPurchases&&<button type="button" onClick={()=>setHistory(true)}>상점 구매 이력</button>}
+  {canViewPurchases&&history&&<MemberPurchases key={memberId} memberId={memberId} name={name} onClose={()=>setHistory(false)}/>}
   {canSend&&<button type="button" onClick={()=>{setKey(newRequestId());setQty('1');setDays('30');setReason('');setError('');setOpen(true);}}>공용 이용권 지급</button>}
   {open&&<ConfirmDialog title={name+' 사진·영상 공용 이용권 지급'} onCancel={()=>{if(!busy)setOpen(false);}}>
    <form className="editor" onSubmit={submit}>

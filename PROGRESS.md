@@ -1340,3 +1340,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 - 2026-12-04 12:09 KST 운영 배포 완료. API/worker guest-credit-delta-1204(전체 DB 덤프·마이그레이션 포함), front/admin guest-credit-n-1204, 각 배포 exit 0. 실운영 GET /api/v1/guest/session 기본 3장 확인. 운영 콘솔 모바일 UI와 모의 관리자 API로 3→7 저장, 전체 한도 200 유지 확인. 운영 지급 설정 변경 없음.
 
 2026-12-04 회원 관리 이용권 표시. origin/prod f5700ab 기반. 사진 총량과 무료·보상·공용 구성, 공용 중 상점 구매·구독과 운영 지급 표시. 미집계 폴백과 지급 버튼 구분. npm run typecheck, node --test tests/ai-credits.test.cjs(3/3), git diff --check 종료 0. 로컬 검증, 운영 배포 전.
+
+2026-12-04 회원 관리 모달 공용 잔액 옆 상점 구매 이력 추가. shop.view 보유자만 회원별 승인된 결제·환불 내역을 20건씩 조회. npm run typecheck, node --test tests/ai-credits.test.cjs 3/3 종료 0. 운영 배포 전.
