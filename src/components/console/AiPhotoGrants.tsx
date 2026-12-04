@@ -54,6 +54,9 @@ function TicketsDialog({grant,canUpdate,onClose,onChanged}:{grant:Grant;canUpdat
  </div>}</ConfirmDialog>;
 }
 
+// 2026-12-04 비회원 성공 11건의 추정 원가 $1.037, 환산 기준 1,320원/USD.
+const guestPhotoEstimateWon = 124;
+
 function GuestDailyCap({canUpdate}:{canUpdate:boolean}){
  const path='/admin/ai-photo-guest-quota',state=useData<{limit:number;used:number}>(path),snackbar=useSnackbar();
  const [draft,setDraft]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -68,6 +71,8 @@ function GuestDailyCap({canUpdate}:{canUpdate:boolean}){
  return <section id="guest-daily-cap"><h2>비회원 하루 최대 생성량</h2><State {...state}/>{state.data&&<>
   <p>오늘 사용 {state.data.used.toLocaleString()}회 / 한도 {state.data.limit.toLocaleString()}회</p>
   {canUpdate&&<form className="filters" onSubmit={save}><label>하루 한도(회)<input type="number" inputMode="numeric" list="guest-cap-options" required min="0" max="2147483647" step="1" value={value} disabled={busy||state.loading} onChange={e=>setDraft(e.target.value)}/></label><datalist id="guest-cap-options">{[0,50,100,200,300,500,1000].map(n=><option key={n} value={n}/>)}</datalist><button className="primary" disabled={busy||state.loading||!valid||limit===state.data.limit}>저장</button></form>}
+  {valid&&<p className="muted" aria-live="polite">(예상 환산금액: 하루 {(limit*guestPhotoEstimateWon).toLocaleString('ko-KR')}원 · 한 달 {(limit*guestPhotoEstimateWon*30).toLocaleString('ko-KR')}원)</p>}
+  <small className="muted">1회 약 {guestPhotoEstimateWon}원으로, 30일간 매일 한도를 모두 사용한다고 가정한 금액이에요.</small>
   <p className="muted">모든 비회원의 합산 한도예요. 저장하면 다음 생성 요청부터 적용돼요. 0회는 즉시 마감이며, 사용량은 매일 오전 9시에 초기화돼요.</p>
   {error&&<p role="alert" className="error">{error}</p>}</>}</section>;
 }
