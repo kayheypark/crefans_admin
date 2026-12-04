@@ -1350,3 +1350,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-04 회원 카드 시안에 보관함·AI 이용 기록 바로가기 추가. ~/Pictures/crefans-console-credit-design/member-activity.html 및 PNG. Chromium 390px에서 두 버튼 같은 행, 가로 넘침 없음 확인. 디자인 시안.
 
 2026-12-04 14:38 KST 회원 카드 운영 배포 member-card-1204. API 835d94c / admin 8a46a1d. 양쪽 배포 exit 0, devbox 복구본 수거 및 finalize 완료. python3 /tmp/member-card-db.py 운영 조회 20행 합계 검사 exit 0. node /tmp/member-card-mobile-verify.cjs 운영 웹 390px 샘플 API 응답으로 기본 잔여·로그인 횟수·보관함/AI 사진 이용 기록 모달과 회원별 요청 검사 exit 0. 상세 데이터 조회 성공 여부는 해당 화면 검사 범위 밖.
+
+## 2026-12-04 크리에이터 전용 공지
+- creator_notice 종류를 분리해 운영콘솔 위치 선택, 활성 크리에이터 대상 일반 홈·스튜디오 띠배너와 전용 목록을 연결. 기존 공지 보존. 운영 릴리스 태그 creator-notice-1204.
