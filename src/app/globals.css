@@ -692,3 +692,4 @@ button.danger{color:var(--danger)}
 .album-fields{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}.album-fields dd{margin:0;overflow-wrap:anywhere}
 .upload-album>.actions{margin-top:18px}
 @media(max-width:767px){.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.result-share-thumb{width:56px;height:56px;object-fit:cover;border-radius:var(--r-sm);display:block}
