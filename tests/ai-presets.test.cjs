@@ -16,3 +16,14 @@ test('filters by category, search text and link state',()=>{
  assert.deepEqual(m.filterItems({...g,key:'pose'},'all','','linked').map(i=>i.id),['a','b'],'link filter only for costumes');
  assert.deepEqual(m.filterItems(undefined,'all','','all'),[]);
 });
+
+// 2026-12-06 user request: 코디 프리셋 merged into AI 사진 프리셋 as a 종류 tab; the old menu is gone and its address redirects.
+test('one preset screen: coordi is a tab, the old menu is gone and /console/ai-coordi opens the coordi tab',()=>{
+ assert.equal(m.initialGroup('?group=coordi'),'coordi');assert.equal(m.initialGroup(''),'costume');assert.equal(m.initialGroup('?group=<x>'),'costume');
+ const src=fs.readFileSync('src/components/console/AiPresets.tsx','utf8'),cons=fs.readFileSync('src/components/console/Console.tsx','utf8'),page=fs.readFileSync('src/app/console/[[...section]]/page.tsx','utf8');
+ assert.doesNotMatch(src,/coordiOnly|g\.key==='coordi'\)===/,'catalog groups are no longer split');
+ assert.match(src,/setGroups\(all\);if\(all\.some\(g=>g\.key===wanted\)\)setGroupKey\(wanted\);/);
+ assert.match(src,/\{groupKey==='coordi'\?'코디 스타일':'분류'\}/);
+ assert.doesNotMatch(cons,/ai-coordi|코디 프리셋/);assert.match(cons,/section==='ai-presets'\?<AiPresets canEdit=/);
+ assert.match(page,/if\(section==='ai-coordi'&&\(resolved\.section\?\.length\|\|0\)===1\)redirect\('\/console\/ai-presets\?group=coordi'\);/);
+});

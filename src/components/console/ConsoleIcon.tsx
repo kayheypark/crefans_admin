@@ -1,7 +1,6 @@
 const paths:Record<string,string[]>={
  'reserved-handles':['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],
  'result-shares':['M18 8a3 3 0 1 0-2.8-4','M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','M8.6 13.5l6.8 4','M15.4 6.5l-6.8 4'],
- 'ai-coordi':['M10 6a2 2 0 1 1 3 1.7l-1 1V11L3 17v2h18v-2l-9-6'],
  'ai-presets':['M4 4h7v7H4z','M13 4h7v7h-7z','M4 13h7v7H4z','M13 13h7v7h-7z'],
  'x-downloads':['M12 3v12','M7 10l5 5 5-5','M4 19h16'],
  'ai-advisor':['M4 5h16v11H9l-5 4z','M8 9h8','M8 12h5'],
