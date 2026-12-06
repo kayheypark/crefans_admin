@@ -102,3 +102,10 @@ export function MemberSuspension({member,canEdit,reload}:{member:SuspendableMemb
   </ConfirmDialog>}
  </div>;
 }
+export type ReviewHoursPost={id:string;review_hours_hidden?:boolean};
+// 2026-12-06 user request: during PG review hours (every day 08:00–20:00 KST) a checked post is shown only to its author and the official crefans account.
+export function PostReviewHours({post,canEdit,reload}:{post:ReviewHoursPost;canEdit:boolean;reload:()=>void}){
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),notify=useSnackbar(),checked=!!post.review_hours_hidden;
+ async function toggle(){if(busy)return;setBusy(true);setError('');try{await api(`/admin/posts/${encodeURIComponent(post.id)}/review-hours`,{hidden:!checked},'PUT');notify(!checked?'심사 시간(08~20시)에 작성자·운영자만 보이도록 설정했어요.':'심사 시간 숨김을 해제했어요.');reload();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ return <div className="actions"><label title="매일 08:00~20:00(한국 시간)에 작성자와 공식 crefans 계정만 볼 수 있습니다."><input type="checkbox" aria-label="심사 시간 숨김" checked={checked} disabled={!canEdit||busy} onChange={()=>void toggle()}/> 08~20시 숨김</label>{error&&<span role="alert" className="error">{error}</span>}</div>;
+}
