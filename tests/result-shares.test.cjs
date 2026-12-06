@@ -18,5 +18,5 @@ test('list reads the paged API and shows thumbnail, sharer, time with estimate m
  assert.match(source,/r\.owner\.guest\?'비회원':/);
  assert.match(source,/r\.estimated&&<>[^]*추정\(사진 생성 시각\)/);
  assert.match(source,/\['kakao','카카오톡'\],\['copy','링크 복사'\],\['native','기기 공유'\],\['download','사진 저장'\],\['friend','친구 보내기'\]/);
- assert.match(source,/src=\{origin\+r\.image\}/);assert.match(source,/href=\{origin\+r\.link\}/);
+ assert.match(source,/src=\{r\.image\}/,'same-origin console thumbnail, not the service origin');assert.doesNotMatch(source,/src=\{origin\+r\.image\}/);assert.match(source,/r\.deleted\?<span[^>]*>삭제됨<\/span>/);assert.match(source,/href=\{origin\+r\.link\}/);
 });
