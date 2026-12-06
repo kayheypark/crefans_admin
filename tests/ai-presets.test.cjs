@@ -27,3 +27,9 @@ test('one preset screen: coordi is a tab, the old menu is gone and /console/ai-c
  assert.doesNotMatch(cons,/ai-coordi|코디 프리셋/);assert.match(cons,/section==='ai-presets'\?<AiPresets canEdit=/);
  assert.match(page,/if\(section==='ai-coordi'&&\(resolved\.section\?\.length\|\|0\)===1\)redirect\('\/console\/ai-presets\?group=coordi'\);/);
 });
+
+// 2026-12-06 user report "AI 사진 프리셋 모바일 화면 깨짐": global button{white-space:nowrap} kept card text on one line and widened the page.
+test('preset card text wraps inside the card',()=>{
+ const css=fs.readFileSync('src/app/globals.css','utf8');
+ assert.match(css,/\.ai-presets-card\{[^}]*min-width:0;[^}]*white-space:normal;/);
+});
