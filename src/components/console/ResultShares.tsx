@@ -15,7 +15,7 @@ export function ResultShares(){
  const [page,setPage]=useState(1),[origin,setOrigin]=useState(''),state=useData<ResultShareList>('/admin/result-shares?page='+page);
  useEffect(()=>setOrigin(frontOrigin(location.hostname)),[]);
  const d=state.data,t=d?.totals;
- return <section className="result-shares"><h2>공유 분석</h2>
+ return <section className="result-shares">
   <p className="muted">AI 결과 공유 링크별 공유 경로·방문·전환입니다. 방문·체험·가입은 같은 브라우저 기준 링크당 1번(링크 주인·봇 제외), 체험·가입은 방문 뒤의 브라우저 기록이라 근사치입니다. 공유 경로는 2026-12-06 이후 누른 횟수부터 집계됩니다.</p>
   <State {...state}/>
   {d&&t&&<>
