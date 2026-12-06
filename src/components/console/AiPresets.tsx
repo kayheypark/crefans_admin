@@ -25,23 +25,26 @@ export function filterItems(group:CatalogGroup|undefined,category:string,query:s
   &&(group.key!=='costume'||link==='all'||(link==='linked')===!!it.shopUrl));
 }
 
-export function AiPresets({canEdit=false,coordiOnly=false}:{canEdit?:boolean;coordiOnly?:boolean}={}){
+// 2026-12-06 user request ("AI사진 프리셋과 코디프리셋 화면을 통합… 코디프리셋이 사라져야함"): one screen; 코디 is a 종류 tab in the
+// service catalog order (코스튬 다음). The old /console/ai-coordi opens this screen with ?group=coordi.
+export const initialGroup=(search:string)=>{const g=new URLSearchParams(search).get('group');return g&&/^[a-z]{1,20}$/.test(g)?g:'costume';};
+export function AiPresets({canEdit=false}:{canEdit?:boolean}={}){
  const [groups,setGroups]=useState<CatalogGroup[]|null>(null),[error,setError]=useState(''),[origin,setOrigin]=useState('');
- const [groupKey,setGroupKey]=useState(coordiOnly?'coordi':'costume'),[category,setCategory]=useState('all'),[query,setQuery]=useState(''),[link,setLink]=useState<LinkFilter>('all');
+ const [groupKey,setGroupKey]=useState('costume'),[category,setCategory]=useState('all'),[query,setQuery]=useState(''),[link,setLink]=useState<LinkFilter>('all');
  const [open,setOpen]=useState<CatalogItem|null>(null);
  useEffect(()=>{const o=frontOrigin(location.hostname);setOrigin(o);
-  fetch(o+'/api/ai-photo-catalog').then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json();}).then(d=>setGroups(d.groups.filter((g:CatalogGroup)=>(g.key==='coordi')===coordiOnly))).catch(()=>setError('프리셋 목록을 불러오지 못했어요. 서비스 사이트 상태를 확인해 주세요.'));},[coordiOnly]);
+  fetch(o+'/api/ai-photo-catalog').then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json();}).then(d=>{const all:CatalogGroup[]=d.groups,wanted=initialGroup(location.search);setGroups(all);if(all.some(g=>g.key===wanted))setGroupKey(wanted);}).catch(()=>setError('프리셋 목록을 불러오지 못했어요. 서비스 사이트 상태를 확인해 주세요.'));},[]);
  const group=groups?.find(g=>g.key===groupKey),items=useMemo(()=>filterItems(group,category,query,link),[group,category,query,link]);
  const linked=group?.key==='costume'?group.items.filter(it=>it.shopUrl).length:0;
  const catLabel=(v:string)=>group?.categories.find(c=>c.value===v)?.label||'';
  return <section className="ai-presets">
-  <div className="section-head"><h2>{coordiOnly?'코디 목록':'AI 사진 프리셋'}</h2>{groups&&<span className="muted">총 {groups.reduce((n,g)=>n+g.items.length,0).toLocaleString('ko-KR')}개</span>}</div>
+  <div className="section-head"><h2>AI 사진 프리셋</h2>{groups&&<span className="muted">총 {groups.reduce((n,g)=>n+g.items.length,0).toLocaleString('ko-KR')}개</span>}</div>
   {error&&<p className="error" role="alert">{error}</p>}
   {!groups&&!error&&<p className="muted" aria-live="polite">불러오는 중…</p>}
   {groups&&<>
-   {!coordiOnly&&<div className="period-pills ai-presets-groups" role="group" aria-label="프리셋 종류">{groups.map(g=><button key={g.key} type="button" aria-pressed={g.key===groupKey} onClick={()=>{setGroupKey(g.key);setCategory('all');setLink('all');}}>{g.label}<span className="ai-presets-count">{g.items.length}</span></button>)}</div>}
+   <div className="period-pills ai-presets-groups" role="group" aria-label="프리셋 종류">{groups.map(g=><button key={g.key} type="button" aria-pressed={g.key===groupKey} onClick={()=>{setGroupKey(g.key);setCategory('all');setLink('all');}}>{g.label}<span className="ai-presets-count">{g.items.length}</span></button>)}</div>
    <div className="filters ai-presets-filters">
-    {group&&group.categories.length>0&&<label>{coordiOnly?'코디 스타일':'분류'}<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">전체</option>{group.categories.map(c=><option key={c.value} value={c.value}>{c.label} ({group.items.filter(it=>it.category===c.value).length})</option>)}</select></label>}
+    {group&&group.categories.length>0&&<label>{groupKey==='coordi'?'코디 스타일':'분류'}<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">전체</option>{group.categories.map(c=><option key={c.value} value={c.value}>{c.label} ({group.items.filter(it=>it.category===c.value).length})</option>)}</select></label>}
     {group?.key==='costume'&&<label>쿠팡 링크<select value={link} onChange={e=>setLink(e.target.value as LinkFilter)}><option value="all">전체</option><option value="linked">연결됨</option><option value="unlinked">미연결</option></select></label>}
     <label className="ai-presets-search">검색<input type="search" value={query} placeholder="라벨·설명·프롬프트" onChange={e=>setQuery(e.target.value)}/></label>
    </div>
