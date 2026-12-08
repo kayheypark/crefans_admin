@@ -45,6 +45,18 @@ test('save is disabled by the same rules and 98 is defined only once',()=>{
  assert.match(products,/type="submit" className="primary" disabled=\{!valid\|\|busy\}/);
  assert.match(products,/product\.kind==='subscription'\?SUBSCRIPTION_PERIOD:/);
  assert.match(products,/readOnly value=\{SUBSCRIPTION_PERIOD\}/);
- assert.match(products,/edit\.kind==='subscription'\?\{\.\.\.body,validityDays:LEGACY_SUBSCRIPTION_DAYS\}:body/);
+ assert.match(products,/edit\.kind==='subscription'\?\{\.\.\.body,validityDays:LEGACY_SUBSCRIPTION_DAYS,bonusQuantity:0,oncePerMember:false\}:\{\.\.\.body,/);
  assert.doesNotMatch(products,/\b98\b/);
+});
+
+// 2026-12-08 첫구매 특가 상품: packs carry a bonus quantity and a once-per-member switch; subscriptions never send a bonus.
+test('first-purchase pack fields: bonus and once-per-member are edited and sent for packs only, loss guard counts the bonus',()=>{
+ assert.match(products,/보너스 이용권 수량 \(첫구매 특가\)/);assert.match(products,/회원당 1회만 구매/);
+ assert.match(products,/validityDays:LEGACY_SUBSCRIPTION_DAYS,bonusQuantity:0,oncePerMember:false/);
+ assert.match(products,/bonusQuantity:edit\.bonusQuantity\?\?0,oncePerMember:edit\.oncePerMember\?\?false/);
+ const guard=products.match(/const bonusBelowCost=\(p:ShopProductDraft\)=>([^;]+);/)[1];
+ const below=new Function('MIN_UNIT_PRICE','p','return '+guard)
+ assert.equal(below(98,{kind:'pack',amount:2200,quantity:10,bonusQuantity:10}),false,'110원/장');
+ assert.equal(below(98,{kind:'pack',amount:2200,quantity:10,bonusQuantity:13}),true,'95.6원/장');
+ assert.equal(below(98,{kind:'subscription',amount:2200,quantity:10,bonusQuantity:13}),false);
 });
