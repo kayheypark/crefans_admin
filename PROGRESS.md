@@ -1,3 +1,6 @@
+## 2026-11-28 개발 변경 전체 운영 반영
+- 사용자 승인: AI 동영상 편집을 제외한 dev 전체. 콘솔은 회원 목록의 이름/핸들/연락처/잔액 배치 개선 포함. 권한/운영 설정은 변경하지 않음. 다음: 타입/검사 확인 후 운영 배포.
+
 ## 2026-11-26 일반 피드 NSFW 노출 관리
 
 - 대시보드에 일반 피드 NSFW 상태 및 변경 버튼 추가. 표시 전 확인, 운영 설정 권한 적용. typecheck 통과.
@@ -1272,6 +1275,12 @@
 검증:실MemberAiLibraryContent/MemberStandardFaces/EmptyState 컴포넌트정적렌더+전체실globals.css fixture를WebKit/Chromium 각각390×720/390×844/1024×900,empty및20version다수=12조건검사. 실제wheel로scrollTop증가/최하단까지프로그램스크롤/제목좌표유지·닫기화면내·가로넘침0. 새규칙제거한before CSS에서12조건모두닫기잘림재현(음성대조),after모두footer보임. WebKit390empty최하단스크린샷육안확인. 실제iPhone/Safari물리터치·운영자로그인브라우저는미실행이며엔진/실CSS fixture검증과구분. 타입검사exit0/관련표준얼굴·회원AI기록8/8pass/gitdiffcheck0. 기존전체콘솔검사무관ai-reviews대역3실패해소주장없음.
 source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbuild·타입·스모크20261129-204519종료0/실패0·실dev이미지CSS규칙PASS후prod일반push. 운영tag library-scroll-20261129,devbox admin.sh25초/exit0,실prod CSS3속성검사PASS·admin/health/feed200,admin running/restarts0/revision일치,API·worker·DB·proxy·서비스front컨테이너불변. 복구설정devboxSSD7일/수거·finalize완료·맥복구본없음. 기존7일초과후보승인없는추가삭제없음. 이번외부메시지승인없어릴리스일시notify optout후도구복원/발송0. 회원사진·개인정보조회·데이터쓰기·AI/PG호출0. 이전AI영상운영제외유지(서비스/API배포없음).
 증거source .local/library-scroll/{verify.cjs,visual.log,results.json,after-390.png,typecheck.log,tests.log,image-check.cjs,dev-image.log,prod-checks.sh,prod-release.log,prod-deploy.log,runtime.log,finalize.log,verification.json};dev.local/standard-faces/scroll-{typecheck.log,tests.log,dev-deploy.log};devbox out/admin-library-scroll-20261129/{run.log,deploy.log,post.log}. 다음:운영콘솔새로고침후보관함재확인,다른수정범위없음. 문서기록은runtime과분리/추가배포없음.
+## 2026-11-29 표준 얼굴 기능 전체 운영 배포 완료
+사용자「운영배포해」승인. tag standardface-20261129, source/prod front0368c7fdaf9a5ab9e180837aeca2395dcd18623d/API98b9fdd587903ac8e0d8d713147e56f733ca33da/admin0e43061bf1b69e177ace33088c09dc17e90aa248. 회원표준얼굴1장차감·최대5참조·변경이력선택/독립사본·회원삭제/운영자삭제이력열람·STANDARD·전체보기·최신모달내부16/24px·보안보완2건포함. AI동영상관련변경파일없음/운영API createVideo/videoStatus미존재검사PASS.
+기능source는직전prod의자손이고일반fastforward push로승격,dev통합검증완료된최종코드. prod→dev 자동merge 비교는기존AI영상의도차이+누적운영/devcherry이력·문서충돌로실패,자동통과주장안함. 실제feature diff목록에새영상파일0/ai-photo.dev→prod차이는Seedance코드제외를직접확인후의도차이로배포. dev내용전체를운영복사하지않음. 이전docs/전체콘솔검사미통과사항은유지.
+devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,각exit0/212초. API실이미지DB/S3대역·합성임시파일검사콘솔3+이력11+CDN/권한10=24/24,영상제외1/1,프론트실CSS outer0·모바일16/PC24·safearea及binding PASS,콘솔실번들표준얼굴/STD/전용경로PASS. 각교체실패시기존rollback trap내검사. 실운영비인증profile/history/library-file/adminlist/adminfile5경로401. health/feed/admin페이지200. API/worker/frontend/admin running,restarts0,이미지tag 및revision라벨위커밋일치. 실제회원사진열람/지갑차감/실S3·실Seedream품질검증아님/유료호출0.
+복구설정/태그 devbox SSD 7일보관·SHA검사/finalize3구성요소완료,맥에복구본저장없음/운영이전이미지·임시백업폴더정리완료. 스키마추가없음(95migrations적용됨),기존릴리스도구는새DB덤프생략/AWS Backup crefans-every-3h 의존이라고명시하므로새덤프를만들었다고주장하지않음. 기존릴리스알림은이번외부발송명시승인없어일시optout적용,배포/뒷정리뒤도구복원·텔레그램발송0.
+증거front source .local/standard-face-production/{release.log,api-deploy.log,front-deploy.log,admin-deploy.log,runtime.log,recovery-finalize.log,live-auth.json,verification.json,api-checks.sh,front-checks.sh,admin-checks.sh}. devbox ~/crefans-release/out/{all,api,front,admin}-standardface-20261129/{run.log,deploy.log,post.log}. 문서기록커밋은런타임과분리/추가배포없음. 다음:운영실사용피드백,실유료품질테스트는사용자별도승인범위.
 
 ## 2026-11-29 체험 관리 샘플 사진 구분·기본 숨김
 요청:체험상세에서샘플남녀구분,샘플원본은사진보기클릭때만표시. 합격조건:여성/남성샘플정확파일명분류·일반업로드불변·샘플초기img없음·기존인증viewer로열기·삭제사진보기불가. 원인:서버기존여성샘플명만검사하여남성샘플직접업로드로오분류. 서버양쪽파일명count/상세sampleGender추가,콘솔남성/여성라벨및사진보기버튼(초기이미지요청없음). 권한/열람감사경로변경없음. 검증:서버Nestbuild exit0·샘플분류/목록계약2tests pass,콘솔tsc exit0·viewer/라벨/숨김/일반/삭제6tests pass,gitdiffcheck0. 증거각.local/trial-samples/{build또는typecheck.log,tests.log}. 실제운영회원사진조회/유료호출0. 다음dev통합·배포검증.
@@ -1282,6 +1291,16 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 
 - 2026-11-30 08:51 KST 시계형 라이선스 상태 운영 릴리스. 15e1dfd / license-clock-r2-1130 exit 0. 실제 계약 저장은 실행하지 않음. 이 기능을 dev에도 반영 후 과거 dev/prod 분기로 배포 도구의 prod-only 옵션 사용.
 - 2026-11-30 운영 관리 사이드바 목록에서 빠졌던 AI 사진 프리셋을 AI 사진 체험 관리 다음에 연결. PC·모바일 공용 메뉴, 기존 members 조회 권한 적용.
+2026-12-01 회원 목록 PC·모바일에 사진·영상 공용 잔액 및 권한별 지급 버튼 추가. 지급량·유효일·내부 사유와 예상 잔액 표시, 성공 후 목록 재조회. npm run typecheck, node --test tests/ai-credits.test.cjs 통과.
+
+2026-12-02 운영 회원 목록 PC·모바일, 잔액·지급 버튼·모달·성공 안내 용어를 AI 이용권으로 통일. 지급·차감 및 영상 접근 권한 유지. admin typecheck 및 이용권 테스트 3/3, git diff --check 확인. 릴리스 ai-ticket-label-1202.
+
+2026-12-03 회원·크리에이터 페이지 모바일 정렬. 검색·필터 같은 폭, 회원 이름과 더보기 전용 헤더, 연락처 2열, 잔액과 지급, 보관함·AI 사진 기록 분리. 운영 a9a5b86 기준. npm run typecheck, ai-credits 3건, git diff --check 통과. 로컬 Chrome에서 회원·크리에이터 API 대역으로 320/390/767px 정보·작업 버튼 정렬과 가로 넘침, 필터·상세 열기/닫기, 1280px 표 확인. 지급/개인정보 조회 미실행.
+2026-12-03 모바일 회원 카드는 항상 펼침. 이름·활동명 줄바꿈, 글자 더보기와 실제 프로필 적용. 사용자 프론트 Avatar/색상 재사용. typecheck 성공. Chrome 목록 API 대역 320/390/767/1280 검증, 가상 프로필 파일 decode·기본 아바타·상세 열기/닫기 확인. 운영 반영 전.
+2026-12-03 10:02 KST 회원 프로필 카드 운영 배포 member-profile-1203. API 0f11730 및 admin e9236db 릴리스 exit 0, 운영 콘솔 CSS 새 카드 열·아바타 토큰 확인, 회원 목록 비인증 HTTP 401. 실회원 사진 열람 미실행.
+2026-12-03 운영 대시보드에 overview 조회 권한용 날짜별 회원가입 카드 추가. 기준일 및 최근 7·30·90일, KST 부분 집계, 막대·일별 표. 사용자 조사 기준 https://support.google.com/analytics/answer/13412290 (12/03 확인). npm run typecheck 및 Chrome API 대역 390/1280px 기간 전환·기준일 변경·행 수·가로 넘침 검사 exit 0. 배포 전.
+2026-12-03 KST 운영 daily-signups-r3-1203. API d234607, admin cdfb7a8 배포 exit 0. 초기 OpenAPI 계약 누락으로 일시 502·롤백 후 수정, 배포 이미지에서 buildPlatformOpenApi 검사 통과. 최종 운영 DB 7/30/90일 총합과 오늘 count 독립 대조 통과. 비인증 HTTP 401, 운영 대시보드 CSS 확인. 로그인된 운영자 화면 육안검사는 미실행.
+
 ## 2026-12-03 상점 월 구독권 유효기간
 
 - 이용권 상품 목록과 등록·수정 화면에서 구독형을 ‘결제일부터 다음 결제 시각 전까지’로 표시한다. 운영자가 횟수형을 선택하면 설정한 일수를 입력하고 확인할 수 있다. 기존 API와의 호환용 숫자 30은 구독 저장 요청 본문에만 전달한다.
@@ -1318,7 +1337,37 @@ source/prod c1832f4de1682101c542e1d7ceb6742b15e64077/dev2c392e9,dev정식Nextbui
 - /console/ai-photo#guest-daily-cap 입력값으로 하루·30일 전량 사용 시 원화를 표시. 조회 권한만 있으면 저장된 한도를 표시. 단가 124원은 12월 4일 09:00~11:43 KST 비회원 성공 11건의 추정 원가 $1.037과 1,320원/USD 기준의 반올림값. 고정 참고 단가이며 실청구 집계는 아님.
 - 운영 코드 817eff6 기준 src/components/console/AiPhotoGrants.tsx 변경. 로컬 npm run typecheck, git diff --check 종료 0. React DOM 서버 렌더링 + 모의 조회값 200/300/0/-1 × 수정/조회 권한 총 8건 통과. 브라우저·운영 배포 미실행.
 
+## 2026-12-04 비회원 생성 한도 예상 원가
+- /console/ai-photo#guest-daily-cap 입력값으로 하루·30일 전량 사용 시 원화를 표시. 조회 권한만 있으면 저장된 한도를 표시. 단가 124원은 12월 4일 09:00~11:43 KST 비회원 성공 11건의 추정 원가 $1.037과 1,320원/USD 기준의 반올림값. 고정 참고 단가이며 실청구 집계는 아님.
+- 운영 코드 817eff6 기준 src/components/console/AiPhotoGrants.tsx 변경. 로컬 npm run typecheck, git diff --check 종료 0. React DOM 서버 렌더링 + 모의 조회값 200/300/0/-1 × 수정/조회 권한 총 8건 통과. 브라우저·운영 배포 미실행.
+- 2026-12-04 11:53 KST 운영 배포 완료. admin guest-cost-1204 (7cdac7b), release exit 0, 콘솔·API·피드 HTTP 200. node /tmp/guest-cost-console1204.cjs 종료 0. 운영 모바일 UI와 모의 관리자 API로 200·300·0회와 빈 입력, 저장 요청 0건 확인.
+
 ## 2026-12-04 비회원 기본 이용권과 마감 가입 보상
 - 전체 생성 한도 옆에 개인 기본 지급 장수 설정 추가. 기본 3장. 서버는 저장된 설정을 개인 잔여량과 신규 마감 제안에 적용하고 제안 금액을 DB에 보존해 가입 지급·알림·편집 재개 문구와 일치시킨다. 0이면 신규 보상 없음. 기존 제안은 3장으로 호환. 운영 미배포. API 배포 시 guest_closure_reward_amount 마이그레이션 선행.
 - Node 22.23.4 tsc --noEmit --incremental false 3개 저장소 exit 0. devbox 격리 MySQL에 마이그레이션 적용 후 기본값 3, 잘못된 값·무권한 거절, 7장 지급 설정 및 잔여량, 0으로 변경한 뒤 기존 7장 유지·신규 제안 없음, 동시 가입 청구 1회 지급과 알림 1건 확인(exit 0). 프론트 마감 보상·편집 재개 회귀 2건 통과. 전체 check:docs는 기존 인벤토리와 분리 작업본의 교차 링크 오류로 실패.
 - 2026-12-05 운영 관리에 /console/ai-coordi 코디 전용 메뉴 신설. 기존 AI 사진 프리셋 목록에서는 코디 그룹 제외, 상세 회원한정 조회/저장은 기존 outfit 권한 키 유지. frontend 개발 0db81213 카탈로그 + 관리자 API 대역으로 로컬 Chrome에서 코디 37개·럭셔리 필터·상세·메뉴 분리 및 무권한 차단 확인. npm run typecheck 및 node --test tests/ai-presets.test.cjs(2건) 통과. 서비스 프론트와 함께 운영 배포 필요.
+- 2026-12-04 12:09 KST 운영 배포 완료. API/worker guest-credit-delta-1204(전체 DB 덤프·마이그레이션 포함), front/admin guest-credit-n-1204, 각 배포 exit 0. 실운영 GET /api/v1/guest/session 기본 3장 확인. 운영 콘솔 모바일 UI와 모의 관리자 API로 3→7 저장, 전체 한도 200 유지 확인. 운영 지급 설정 변경 없음.
+
+2026-12-04 회원 관리 이용권 표시. origin/prod f5700ab 기반. 사진 총량과 무료·보상·공용 구성, 공용 중 상점 구매·구독과 운영 지급 표시. 미집계 폴백과 지급 버튼 구분. npm run typecheck, node --test tests/ai-credits.test.cjs(3/3), git diff --check 종료 0. 로컬 검증, 운영 배포 전.
+
+2026-12-04 회원 관리 모달 공용 잔액 옆 상점 구매 이력 추가. shop.view 보유자만 회원별 승인된 결제·환불 내역을 20건씩 조회. npm run typecheck, node --test tests/ai-credits.test.cjs 3/3 종료 0. 운영 배포 전.
+
+2026-12-04 14:26 KST member-credits-1204 운영 배포. API 02aae41, 콘솔 58e189c, 배포 로그 exit=0 및 devbox 복구본 finalize 완료. 운영 회원 원장 읽기 전용 대조(소유자·공용세부·사진총량), 비로그인 HTTP 401 확인. 운영 웹 390px + 회원 데이터 대역으로 회원 상세→구매 이력·금액·닫기·권한 없는 버튼 숨김 PASS. 개발 브랜치 반영 별도.
+
+2026-12-04 회원별 이용권 출처 상세 디자인 시안(미구현). ~/Pictures/crefans-console-credit-design/preview.html 및 preview.png. 모바일 390px, Chromium 2x PNG 780×1214. 예시 잔액 8+3+1+2+2+1=17. 운영 보상 잔액은 아직 가입·공유·게임별 잔여량 분리를 검증하지 않음.
+2026-12-04 회원 카드 확장 시안. ~/Pictures/crefans-console-credit-design/member-overview.html 및 PNG. 가상 회원 연락처·최근 로그인(KST)·누적 횟수와 이전 잔액 분해를 한 카드에 배치. Chromium 390px 항목 존재·가로 넘침 없음 확인. 디자인만, 배포 없음.
+2026-12-04 회원 카드 시안에 보관함·AI 이용 기록 바로가기 추가. ~/Pictures/crefans-console-credit-design/member-activity.html 및 PNG. Chromium 390px에서 두 버튼 같은 행, 가로 넘침 없음 확인. 디자인 시안.
+
+2026-12-04 14:38 KST 회원 카드 운영 배포 member-card-1204. API 835d94c / admin 8a46a1d. 양쪽 배포 exit 0, devbox 복구본 수거 및 finalize 완료. python3 /tmp/member-card-db.py 운영 조회 20행 합계 검사 exit 0. node /tmp/member-card-mobile-verify.cjs 운영 웹 390px 샘플 API 응답으로 기본 잔여·로그인 횟수·보관함/AI 사진 이용 기록 모달과 회원별 요청 검사 exit 0. 상세 데이터 조회 성공 여부는 해당 화면 검사 범위 밖.
+
+## 2026-12-04 크리에이터 전용 공지
+- creator_notice 종류를 분리해 운영콘솔 위치 선택, 활성 크리에이터 대상 일반 홈·스튜디오 띠배너와 전용 목록을 연결. 기존 공지 보존. 운영 릴리스 태그 creator-notice-1204.
+- 15:48 KST 운영 API 7f350c5, 웹 0dbe13e, 콘솔 bdf605f 교체 및 finalize 성공. 운영 common 트랜잭션 검증(/tmp/creatorstrip-db.cjs, 전체 롤백), 실제 익명 HTTP, 390px 운영 번들 예시 데이터 링크→상세(/tmp/creatorstrip-browser.cjs), 콘솔 위치 선택(/tmp/creatorstrip-admin.cjs), 프론트 common 회귀 9/9. 실공지 발행 없음.
+
+## 2026-12-04 로그 → 회원 검색
+- 회원 조회 권한에서 로그 목록·상세의 회원 ID로 회원 검색어를 초기화한다. 회원 검색 API의 기존 정확 ID 조건 사용. 게스트 식별자 제외. 운영 배포 후 브라우저 이동 확인 예정.
+- 운영 dbe7409, log-member-link-1204 배포 exit 0. 운영 회원 UUID 읽기 전용 검색 성공. 390px 운영 웹 + 예시 API로 목록·상세 각각 클릭 → 검색창·요청·결과 검증, 비회원 및 회원 조회 권한 없음 링크 제외 통과(/tmp/logmember-check.cjs).
+
+### 2026-12-04 이벤트 관리
+운영 관리 → 이벤트 관리. 공개 상태와 스위치를 함께 표시하고 설정 수정 권한이 있는 운영자가 전환한다. 2026-12-04 확인: https://www.w3.org/WAI/ARIA/apg/patterns/switch/ (고정된 접근성 이름과 키보드 조작).
+- 코디 독립 운영 메뉴 및 권한 연결. 운영 후보 타입 검사·프리셋 테스트 통과.

@@ -43,7 +43,7 @@ function AiCreditsDialog({memberId,name,canUpdate,onClose,onChanged}:{memberId:s
 
 export function AiCreditsButton({memberId,name,canUpdate,onChanged}:{memberId:string;name:string;canUpdate:boolean;onChanged:()=>void}){
  const [open,setOpen]=useState(false);
- return <><button type="button" onClick={()=>setOpen(true)}>{canUpdate?'이용권 보내기':'이용권 내역'}</button>{open&&<AiCreditsDialog memberId={memberId} name={name} canUpdate={canUpdate} onChanged={onChanged} onClose={()=>setOpen(false)}/>}</>;
+ return <><button type="button" onClick={()=>setOpen(true)}>{canUpdate?'사진 전용 지급':'사진 전용 지급 내역'}</button>{open&&<AiCreditsDialog memberId={memberId} name={name} canUpdate={canUpdate} onChanged={onChanged} onClose={()=>setOpen(false)}/>}</>;
 }
 
 export function ResetFanAiQuotaButton({memberId,name,usedToday,onChanged}:{memberId:string;name:string;usedToday:number;onChanged:()=>void}){
@@ -70,4 +70,54 @@ export function ResetFanAiQuotaButton({memberId,name,usedToday,onChanged}:{membe
    </form>
   </ConfirmDialog>}
  </>;
+}
+
+type MemberPurchase={id:string;name:string;subscription:boolean;paidAt:string;quantity:number;amount:number;statusLabel:string;refundAmount:number|null};
+const purchaseTime=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'});
+
+function MemberPurchases({memberId,name,onClose}:{memberId:string;name:string;onClose:()=>void}){
+ const [page,setPage]=useState(1);
+ const state=useData<{page:number;hasNext:boolean;items:MemberPurchase[]}>(`/admin/shop/members/${encodeURIComponent(memberId)}/purchases?page=${page}`);
+ const data=state.data;
+ return <ConfirmDialog title={name+' · AI 이용권 구매 이력'} onCancel={onClose}>
+  <State {...state}/>
+  {data&&<>{data.items.length?<ul className="editor">{data.items.map(order=><li key={order.id}>
+   <strong>{order.name}</strong> · {order.subscription?'월 구독':'개별 구매'}
+   <div>{purchaseTime.format(new Date(order.paidAt))} 결제 · {order.amount.toLocaleString('ko-KR')}원 · {order.quantity}장</div>
+   <small>{order.statusLabel}{!!order.refundAmount&&` · 환불 금액 ${order.refundAmount.toLocaleString('ko-KR')}원`}</small>
+  </li>)}</ul>:<EmptyState>이 회원의 AI 이용권 구매 이력이 없습니다.</EmptyState>}
+  {(data.page>1||data.hasNext)&&<div className="actions"><button disabled={state.loading||data.page<=1} onClick={()=>setPage(data.page-1)}>이전</button>
+   <span>{data.page}페이지</span><button disabled={state.loading||!data.hasNext} onClick={()=>setPage(data.page+1)}>다음</button></div>}</>}
+  <DialogActions><button onClick={onClose}>닫기</button></DialogActions>
+ </ConfirmDialog>;
+}
+
+export function SharedCreditsButton({memberId,name,balance,sources,canViewPurchases,canSend,onChanged}:{memberId:string;name:string;balance:number|null;sources?:{shop:number;admin:number}|null;canViewPurchases:boolean;canSend:boolean;onChanged:()=>void}){
+ const [history,setHistory]=useState(false);
+ const snackbar=useSnackbar();
+ const [open,setOpen]=useState(false),[qty,setQty]=useState('1'),[days,setDays]=useState('30');
+ const [reason,setReason]=useState(''),[key,setKey]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const valid=validCreditQuantity(Number(qty))&&validCreditReason(reason)&&Number.isInteger(Number(days))&&Number(days)>=1&&Number(days)<=365;
+ async function submit(event:React.FormEvent){
+  event.preventDefault();if(!valid||busy)return;setBusy(true);setError('');
+  try{
+   const r=await api<{message:string}>(`/admin/members/${encodeURIComponent(memberId)}/shared-ai-credits`,{requestId:key,quantity:Number(qty),reason:reason.trim(),validityDays:Number(days)});
+   snackbar(r.message);setOpen(false);onChanged();
+  }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ }
+ return <div className="actions"><span><strong>총량 중 공용 {balance==null?'미집계':balance+'장'}</strong><br/><small>{sources?`상점 구매·구독 ${sources.shop}장 + 운영자 지급 ${sources.admin}장`:'출처별 잔액 미집계'}</small></span>
+  {canViewPurchases&&<button type="button" onClick={()=>setHistory(true)}>상점 구매 이력</button>}
+  {canViewPurchases&&history&&<MemberPurchases key={memberId} memberId={memberId} name={name} onClose={()=>setHistory(false)}/>}
+  {canSend&&<button type="button" onClick={()=>{setKey(newRequestId());setQty('1');setDays('30');setReason('');setError('');setOpen(true);}}>공용 이용권 지급</button>}
+  {open&&<ConfirmDialog title={name+' 사진·영상 공용 이용권 지급'} onCancel={()=>{if(!busy)setOpen(false);}}>
+   <form className="editor" onSubmit={submit}>
+    <p>사진과 영상에서 함께 사용하는 이용권입니다. 영상 편집 권한은 별도로 관리됩니다.</p>
+    <p>현재 잔액 {balance==null?'미집계':balance+'장'}{balance!=null&&validCreditQuantity(Number(qty))&&` → 지급 후 ${balance+Number(qty)}장`}</p>
+    <label>지급 수량(장)<input type="number" required min="0.5" max="100" step="0.5" value={qty} onChange={e=>setQty(e.target.value)} disabled={busy}/></label>
+    <label>유효기간(일)<input type="number" required min="1" max="365" value={days} onChange={e=>setDays(e.target.value)} disabled={busy}/></label>
+    <label>내부 지급 사유<textarea required minLength={5} maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} disabled={busy}/></label>
+    {error&&<p role="alert" className="error">{error}</p>}
+    <DialogActions><button type="button" disabled={busy} onClick={()=>setOpen(false)}>취소</button><button type="submit" className="primary" disabled={!valid||busy}>{busy?'지급 중…':qty+'장 지급'}</button></DialogActions>
+   </form></ConfirmDialog>}
+ </div>;
 }
