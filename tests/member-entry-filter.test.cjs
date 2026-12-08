@@ -21,5 +21,10 @@ test('the 첫 유입 column joins utm values, falls back to the first page, and 
  assert.equal(helpers.entryLabel({utmSource:'instagram',utmMedium:null,utmCampaign:'ai_photo_growth_carousel',utmContent:'boost_v4',landingPath:'/service/x'}),'instagram · ai_photo_growth_carousel · boost_v4');
  assert.equal(helpers.entryLabel({utmSource:null,utmMedium:null,utmCampaign:null,utmContent:null,landingPath:'/service/try'}),'/service/try');
  assert.equal(helpers.entryLabel(null),'-');
- assert.match(source,/\{key:'entry',label:'첫 유입',render:r=>entryLabel\(r\.entry\)\}/);
+ assert.match(source,/\{key:'entry',label:'첫 유입',render:r=><>\{entryLabel\(r\.entry\)\}/);
+});
+// 2026-12-08 user decision (회원 게시물 가입 유도): the member post that led to the signup is linked under the entry, on the service site.
+test('the 첫 유입 column links the signup post on the service site of this console',()=>{
+ assert.match(source,/\{r\.entry\?\.signupPost&&<div className="muted">유입 게시물 <a href=\{`\$\{frontOrigin\(window\.location\.hostname\)\}\/service\/post\/\$\{r\.entry\.signupPost\.id\}`\} target="_blank" rel="noreferrer">\{r\.entry\.signupPost\.title\|\|'\(제목 없음\)'\}<\/a><\/div>\}/);
+ assert.match(source,/signupPost\?:\{id:string;title:string;authorId:string\}\|null/);
 });
