@@ -1400,3 +1400,11 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 - 배포: devbox-release.sh all anon-chat-1209 → api=0 front=0 admin=0(410s). 새 마이그레이션 4개(creator_questions, creator_chat, creator_chat_private, creator_chat_moderation) 적용 전 DB 전체 덤프.
 - 운영 확인(읽기 전용): 4개 마이그레이션 finished, 실패/롤백 0. user_reports.target_type 에 CHAT_MESSAGE, blocked_at·is_private 컬럼 존재. creator_chat 설정 행 0개(= 모든 크리에이터 기본 꺼짐), 메시지·별칭 0. 컨테이너 api/worker/front/admin 모두 anon-chat-1209, api healthy. 비로그인 admin/chat-messages·studio/chat·studio/chat/blocks 401, 없는 크리에이터 채팅 404. 운영 번들에 NEW 배지·CHAT_BLOCKED·알림 활동명, 관리자 번들에 "메시지 삭제하고 처리 완료" 포함.
 - 미확인: 로그인한 운영 화면 클릭, 실제 크리에이터가 켠 상태의 송수신(운영 데이터 변경이라 하지 않음). 약관 삭제·임시조치 절차, 처리방침 채팅 쿠키 반영은 사용자 결정 대기.
+
+## 2026-12-10 미처리 신고에 게시물 링크·제목·작성자·작성일 표시 (운영 배포)
+- 사용자 지시 "미처리 신고에 운영콘솔에 해당 게시글 링크 제목 작성나 작성일 표시 운영배포". "작성나"는 작성자로 해석.
+- 서버 GET admin/reports: POSTING 신고와 COMMENT 신고(댓글이 속한 게시물)에 post{id,title,user_sub,created_at,is_deleted,author(회원 닉네임)} 첨부. 없는 게시물은 null. 테스트 tests/admin-report-post-link.test.cjs(DB 대역) 1/1, 변경 전 코드 대조 실패 확인.
+- 콘솔 Console.tsx ReportPost: "게시물" 열에 /service/post/<id> 새 창 링크(제목), 삭제 표시, 작성자·작성일. 비회원 글(user_sub guest:…)은 작성자 "비회원". tests/report-post-link.test.cjs 1/1(변경 전 대조 실패). 전체 node --test 84/91, 실패 7건은 변경 전과 동일(기존).
+- dev: server 4ac530b, admin 7f7ba7b·828142e. 개발 API 컨테이너에서 임시 신고(qa-report-1210)로 실제 DB 호출 확인 후 삭제. 콘솔 로그인 화면 클릭 확인은 비밀번호 입력 불가로 안 함.
+- 운영: prod server be7872b / admin c710e62(--no-ff, 트리=dev). 첫 시도는 devbox docker 디스크 여유 부족(12.8GB)으로 시작 전 중단 → 사용자 승인으로 빌드 캐시 6.8GB·crefans-qa:framing-* 2개 삭제(여유 25GB) → devbox-release.sh api/admin report-post-1210 둘 다 exit 0, health 200.
+- 운영 읽기 전용 확인: api·worker·admin 이미지 report-post-1210, 미처리 신고 5건(POSTING) 모두 post·작성자 첨부.
