@@ -10,7 +10,6 @@ COPY public ./public
 COPY src ./src
 COPY lib ./lib
 COPY utils ./utils
-COPY .eslintrc.json ./.eslintrc.json
 RUN npm run build
 
 FROM node:22.24.0-bookworm-slim
