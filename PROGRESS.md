@@ -1,3 +1,8 @@
+## 2026-12-11 보안점검 조치 1·6·10번 (사용자 "모두 일괄 진행", 개발 반영·운영 미배포)
+- 보고서: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md
+- 커밋 ceb8526: next 15.5.29, Dockerfile node:22.24.0-bookworm-slim 고정, poweredByHeader:false, frontOrigin 을 콘솔 주소에서 계산(admin.X→X, admin-env.X→www-env.X, 그 외 http://host:3000)해 번들에 개발·로컬 주소를 적지 않음.
+- 검증: tsc 통과, tests 85/92 통과, 실패 7건은 변경 전 코드와 동일(기존 실패). ai-presets 테스트(주소 매핑 3건) 통과. dev 컨테이너 Node v22.24.0·Next 15.5.29, .next/static 에 www-dev·127.0.0.1:3000 없음, X-Powered-By 없음.
+
 ## 2026-12-09 익명 채팅 신고 처리·메시지 조회·삭제 (개발 반영·운영 미배포)
 - 결정(2026-12-09 사용자 "네, 만들어"): 운영 출시 전 보완 4가지 — ① 익명 채팅 기본 꺼짐(설정 행 없는 크리에이터는 enabled/active false, 기존 설정 행은 그대로) ② 누구나 메시지 신고(기존 user_reports, target_type CHAT_MESSAGE, 익명 신고자는 `chat-alias:<별칭 id>`, 대기 중 중복 무시, IP 해시 시간당 10건) ③ 크리에이터가 익명 작성자(방별 별칭) 차단·해제(`creator_chat_aliases.blocked_at`) ④ 관리자 신고 처리 시 메시지 삭제, 콘텐츠 화면 '익명 채팅' 조회·삭제(사유 필수, moderation_actions `chat.removed`·감사 로그).
 - 한계: 차단은 쿠키 별칭 기준이라 쿠키를 지우면 새 별칭으로 우회 가능. 메시지에 IP·회원 ID는 저장하지 않음. 약관(삭제·임시조치 절차)·처리방침(채팅 쿠키 식별자) 반영 여부는 사용자 확인 사항(직접 수정하지 않음). 운영 미배포.
