@@ -14,9 +14,11 @@ type LinkFilter='all'|'linked'|'unlinked';
 
 /** The service site that serves the catalog and images for this console host. */
 export function frontOrigin(host:string){
- if(host==='admin.crefans.com')return 'https://crefans.com';
- if(host==='admin-dev.crefans.com')return 'https://www-dev.crefans.com';
- return 'http://127.0.0.1:3000';
+ // Derived from the console host so the public bundle names no other environment (보안점검 2026-12-11 10번):
+ // admin.<domain> -> <domain>, admin-<env>.<domain> -> www-<env>.<domain>, local console -> same host on port 3000.
+ const m=/^admin(-[a-z0-9-]+)?\.(.+)$/.exec(host);
+ if(m)return m[1]?`https://www${m[1]}.${m[2]}`:`https://${m[2]}`;
+ return `http://${host}:3000`;
 }
 export function filterItems(group:CatalogGroup|undefined,category:string,query:string,link:LinkFilter){
  if(!group)return[];
