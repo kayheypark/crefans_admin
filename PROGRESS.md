@@ -1,3 +1,8 @@
+## 2026-12-11 보안점검 잔여 조치: 의존성 (sec-rest 세션)
+- 19c98c4: follow-redirects 1.16.3(GHSA-mrwp-f3q8-3g9p High)·sharp 0.35.6. `npm audit --omit=dev` High 1 → 0. tsc 통과, npm test 85 통과·7 실패(변경 전과 같은 7건).
+- 운영 반영: prod 757e911, crefans-admin:security-deps-1211b(이미지 sha256:ce17ca2f…). devbox 메모리 불량 의심이라 이미지 node_modules 를 맥 설치본과 해시 대조(겹치는 1,891개 일치). 1차 push 는 레지스트리 digest 불일치로 거부됨(손상 차단).
+- 보고서 8장: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md
+
 ## 2026-12-11 보안점검 조치 운영 배포 (사용자 "배포해", "다 승인")
 - crefans-admin:security-1211 운영 교체 완료(16:20~16:21). 교체 후 검사 통과, 보고서 /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md 7장.
 - devbox docker 공간 부족으로 1차 중단 → 사용자 승인 후 미사용 이미지 6개(playwright v1.65.1, caddy 2.11.7, node 20, hello-world, crefans-admin:deleted-post-view-1210, crefans-front:security-1211) 삭제·빌드 캐시 정리 후 재배포.
