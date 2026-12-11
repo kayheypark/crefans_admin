@@ -1,3 +1,8 @@
+## 2026-12-11 보안점검 조치 운영 배포 (사용자 "배포해", "다 승인")
+- crefans-admin:security-1211 운영 교체 완료(16:20~16:21). 교체 후 검사 통과, 보고서 /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md 7장.
+- devbox docker 공간 부족으로 1차 중단 → 사용자 승인 후 미사용 이미지 6개(playwright v1.65.1, caddy 2.11.7, node 20, hello-world, crefans-admin:deleted-post-view-1210, crefans-front:security-1211) 삭제·빌드 캐시 정리 후 재배포.
+- 같은 날 운영 Caddyfile 재시도·보안 헤더·CSP Report-Only, Caddy 2.11.9 교체(백업 devbox ~/crefans-recovery/2026-12-11/).
+
 ## 2026-12-11 보안점검 조치 1·6·10번 (사용자 "모두 일괄 진행", 개발 반영·운영 미배포)
 - 보고서: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md
 - 커밋 ceb8526: next 15.5.29, Dockerfile node:22.24.0-bookworm-slim 고정, poweredByHeader:false, frontOrigin 을 콘솔 주소에서 계산(admin.X→X, admin-env.X→www-env.X, 그 외 http://host:3000)해 번들에 개발·로컬 주소를 적지 않음.
