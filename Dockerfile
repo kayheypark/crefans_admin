@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS build
+FROM node:22.24.0-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG CREFANS_API_ORIGIN=http://api:3001
@@ -13,7 +13,7 @@ COPY utils ./utils
 COPY .eslintrc.json ./.eslintrc.json
 RUN npm run build
 
-FROM node:22-bookworm-slim
+FROM node:22.24.0-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3002 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./

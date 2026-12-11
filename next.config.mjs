@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  poweredByHeader: false,
   outputFileTracingRoot: fileURLToPath(new URL('.', import.meta.url)),
   distDir: process.env.NEXT_DIST_DIR || '.next',
   async rewrites() {
