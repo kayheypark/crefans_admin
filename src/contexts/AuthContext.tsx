@@ -46,7 +46,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<AdminUser | null | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const tokenCheckIntervalRef = useRef<NodeJS.Timeout>();
+  const tokenCheckIntervalRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   // 초기 사용자 로딩
   useEffect(() => {
